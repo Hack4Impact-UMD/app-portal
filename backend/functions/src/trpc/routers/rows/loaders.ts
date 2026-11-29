@@ -5,13 +5,12 @@ import {
   bestGradingScore,
   countPreviouslyApplied,
 } from "@app-portal/shared/utils";
-import { listForms } from "@backend/src/services/forms";
+import { listFormActiveFlags } from "@backend/src/services/forms";
 import { listJobsForResponses } from "@backend/src/services/gradingJobs";
 import {
   listResponsesForForm,
-  listResponsesForUsers,
+  listResponseSummariesForUsers,
 } from "@backend/src/services/responses";
-import { listStatusesForResponses } from "@backend/src/services/statuses";
 import { groupBy } from "@backend/src/utils/batch";
 
 export async function loadExpandedSubmittedResponses(formId: string) {
@@ -25,8 +24,9 @@ export function responseRoleKey(responseId: string, role: ApplicantRole) {
   return `${responseId}:${role}`;
 }
 
-export async function loadStatusesByResponseRole(responseIds: string[]) {
-  const statuses = await listStatusesForResponses(responseIds);
+export function indexStatusesByResponseRole(
+  statuses: InternalApplicationStatus[],
+) {
   const byKey = new Map<string, InternalApplicationStatus>();
   for (const status of statuses) {
     const key = responseRoleKey(status.responseId, status.role);
@@ -50,14 +50,11 @@ export async function loadBestGradingScores(responseIds: string[]) {
 
 export async function loadPreviouslyAppliedCounts(userIds: string[]) {
   const [responses, forms] = await Promise.all([
-    listResponsesForUsers(userIds),
-    listForms(),
+    listResponseSummariesForUsers(userIds),
+    listFormActiveFlags(),
   ]);
 
-  const formActive = new Map<string, boolean>();
-  for (const form of forms) {
-    if (!formActive.has(form.id)) formActive.set(form.id, form.isActive);
-  }
+  const formActive = new Map(forms.map((f) => [f.id, f.isActive]));
 
   const byUser = groupBy(responses, (r) => r.userId);
   const counts = new Map<string, number>();

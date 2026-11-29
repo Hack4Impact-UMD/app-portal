@@ -2,7 +2,7 @@ import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { ApplicationResponse } from "@backend/src/models/appResponse";
 import { getDocsById, queryWhereIn } from "@backend/src/utils/batch";
 import { appCollection } from "@backend/src/utils/firestore";
-import type { Transaction, UpdateData } from "firebase-admin/firestore";
+import type { Query, Transaction, UpdateData } from "firebase-admin/firestore";
 
 const responses = () => appCollection(FirestoreCollection.ApplicationResponses);
 
@@ -21,8 +21,15 @@ export async function listResponsesForUser(uid: string) {
   );
 }
 
-export function listResponsesForUsers(uids: string[]) {
-  return queryWhereIn(responses(), "userId", uids);
+export function listResponseSummariesForUsers(uids: string[]) {
+  const query = responses().select("userId", "applicationFormId", "status");
+  return queryWhereIn(
+    query as Query<
+      Pick<ApplicationResponse, "userId" | "applicationFormId" | "status">
+    >,
+    "userId",
+    uids,
+  );
 }
 
 export async function listResponsesForForm(formId: string) {

@@ -35,10 +35,6 @@ export async function listQualifiedStatusesForForm(formId: string) {
   ).docs.map((d) => d.data());
 }
 
-export function listStatusesForResponses(responseIds: string[]) {
-  return queryWhereIn(statuses(), "responseId", responseIds);
-}
-
 export async function getStatusForResponseRole(
   responseId: string,
   role: ApplicantRole,

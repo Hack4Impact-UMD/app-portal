@@ -9,3 +9,4 @@ firebase.dev.json
 tsconfig.tsbuildinfo
 .claude
 firebase.e2e.json
+test-data

@@ -1,6 +1,5 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { AppReviewAssignment } from "@app-portal/shared/types";
-import { queryWhereIn } from "@backend/src/utils/batch";
 import { appCollection } from "@backend/src/utils/firestore";
 
 import { commitInChunks, listDocs } from "./db";
@@ -31,10 +30,6 @@ export function listReviewAssignmentsForResponse(responseId: string) {
   return listDocs(
     assignments().where("applicationResponseId", "==", responseId),
   );
-}
-
-export function listReviewAssignmentsForResponses(responseIds: string[]) {
-  return queryWhereIn(assignments(), "applicationResponseId", responseIds);
 }
 
 export async function isAssignedReviewer(

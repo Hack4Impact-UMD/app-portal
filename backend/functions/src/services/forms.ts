@@ -23,6 +23,13 @@ export async function listForms() {
   return (await forms().get()).docs.map((d) => ({ ...d.data(), id: d.id }));
 }
 
+export async function listFormActiveFlags() {
+  return (await forms().select("isActive").get()).docs.map((d) => ({
+    id: d.id,
+    isActive: d.get("isActive") === true,
+  }));
+}
+
 export async function listActiveForms() {
   return (await forms().where("isActive", "==", true).get()).docs.map((d) =>
     d.data(),
