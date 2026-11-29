@@ -3,9 +3,8 @@ import type {
   AppReviewAssignment,
   ApplicationReviewData,
 } from "@app-portal/shared/types";
-
-import type { ApplicationResponse } from "../models/appResponse";
-import type { UserProfile } from "../models/user";
+import type { ApplicationResponse } from "@backend/src/models/appResponse";
+import type { UserProfile } from "@backend/src/models/user";
 
 export type AutoAssignmentPlanItem = {
   applicantName: string;

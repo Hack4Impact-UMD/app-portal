@@ -1,8 +1,8 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { AppReviewAssignment } from "@app-portal/shared/types";
+import { queryWhereIn } from "@backend/src/utils/batch";
+import { appCollection } from "@backend/src/utils/firestore";
 
-import { queryWhereIn } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 import { commitInChunks, listDocs } from "./db";
 
 const assignments = () => appCollection(FirestoreCollection.ReviewAssignments);

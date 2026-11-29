@@ -4,9 +4,8 @@ import type {
   QuestionResponse,
   ValidationError,
 } from "@app-portal/shared/types";
+import type { ApplicationForm } from "@backend/src/models/appForm";
 import { logger } from "firebase-functions";
-
-import type { ApplicationForm } from "../models/appForm";
 
 interface QuestionMetadata {
   optional: boolean;

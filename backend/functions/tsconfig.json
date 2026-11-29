@@ -4,6 +4,9 @@
     "esModuleInterop": true,
     "moduleResolution": "bundler",
     "customConditions": ["source"],
+    "paths": {
+      "@backend/*": ["./*"]
+    },
     "noEmit": true,
     "noImplicitReturns": true,
     "noUnusedLocals": true,

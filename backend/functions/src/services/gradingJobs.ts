@@ -3,13 +3,13 @@ import {
   GradingJobStatus,
 } from "@app-portal/shared/constants";
 import type { GradingJobDataInternal } from "@app-portal/shared/types";
+import { db } from "@backend/src/index";
+import type { GradingJobPublic } from "@backend/src/models/autograder";
+import { queryWhereIn } from "@backend/src/utils/batch";
+import { appCollection } from "@backend/src/utils/firestore";
 import type { Transaction } from "firebase-admin/firestore";
 import { Timestamp } from "firebase-admin/firestore";
 
-import { db } from "..";
-import type { GradingJobPublic } from "../models/autograder";
-import { queryWhereIn } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 import { listDocs } from "./db";
 
 const publicJobs = () => appCollection(FirestoreCollection.GradingJobsPublic);

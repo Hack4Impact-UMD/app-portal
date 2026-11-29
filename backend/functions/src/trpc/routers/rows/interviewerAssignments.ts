@@ -1,11 +1,11 @@
 import { calculateInterviewScore } from "@app-portal/shared/utils";
+import { listInterviewAssignmentsForInterviewer } from "@backend/src/services/interviewAssignments";
+import { listInterviewDataForInterviewer } from "@backend/src/services/interviewData";
+import { getUser, getUsers } from "@backend/src/services/users";
+import { requireForm } from "@backend/src/trpc/required";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { listInterviewAssignmentsForInterviewer } from "../../../services/interviewAssignments";
-import { listInterviewDataForInterviewer } from "../../../services/interviewData";
-import { getUser, getUsers } from "../../../services/users";
-import { requireForm } from "../../required";
 import {
   scoreWarning,
   requireUser,

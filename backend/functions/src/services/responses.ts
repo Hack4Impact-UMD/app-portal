@@ -1,9 +1,8 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
+import type { ApplicationResponse } from "@backend/src/models/appResponse";
+import { getDocsById, queryWhereIn } from "@backend/src/utils/batch";
+import { appCollection } from "@backend/src/utils/firestore";
 import type { Transaction, UpdateData } from "firebase-admin/firestore";
-
-import type { ApplicationResponse } from "../models/appResponse";
-import { getDocsById, queryWhereIn } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 
 const responses = () => appCollection(FirestoreCollection.ApplicationResponses);
 

@@ -1,8 +1,8 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { RoleReviewRubric } from "@app-portal/shared/types";
+import { appCollection } from "@backend/src/utils/firestore";
 import type { Transaction } from "firebase-admin/firestore";
 
-import { appCollection } from "../utils/firestore";
 import { runTransaction } from "./db";
 
 export type RubricKind = "review" | "interview";

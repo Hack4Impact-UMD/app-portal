@@ -3,15 +3,15 @@ import {
   calculateReviewScore,
   isInternalApplicant,
 } from "@app-portal/shared/utils";
+import type { ReviewCapableProfile } from "@backend/src/models/user";
+import { listReviewAssignmentsForResponses } from "@backend/src/services/reviewAssignments";
+import { listReviewDataForForm } from "@backend/src/services/reviewData";
+import { getUsers } from "@backend/src/services/users";
+import { roleProcedure } from "@backend/src/trpc/init";
+import { requireForm } from "@backend/src/trpc/required";
+import { groupBy } from "@backend/src/utils/batch";
 import { z } from "zod";
 
-import type { ReviewCapableProfile } from "../../../models/user";
-import { listReviewAssignmentsForResponses } from "../../../services/reviewAssignments";
-import { listReviewDataForForm } from "../../../services/reviewData";
-import { getUsers } from "../../../services/users";
-import { groupBy } from "../../../utils/batch";
-import { roleProcedure } from "../../init";
-import { requireForm } from "../../required";
 import { scoreWarning, requireUser } from "./helpers";
 import {
   loadExpandedSubmittedResponses,

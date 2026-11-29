@@ -1,18 +1,18 @@
 import { ApplicantRole } from "@app-portal/shared/constants";
 import type { RoleReviewRubric } from "@app-portal/shared/types";
 import { validateRubricScoreKeys } from "@app-portal/shared/utils";
-import { TRPCError } from "@trpc/server";
-import { v4 as uuidv4 } from "uuid";
-import { z } from "zod";
-
-import { runTransaction } from "../../services/db";
-import { getForm } from "../../services/forms";
+import { runTransaction } from "@backend/src/services/db";
+import { getForm } from "@backend/src/services/forms";
 import {
   createRubric,
   listRubricsForForm,
   replaceRubricsForForm,
-} from "../../services/rubrics";
-import { router } from "../init";
+} from "@backend/src/services/rubrics";
+import { router } from "@backend/src/trpc/init";
+import { TRPCError } from "@trpc/server";
+import { v4 as uuidv4 } from "uuid";
+import { z } from "zod";
+
 import {
   reviewCapableProcedure,
   superReviewerProcedure,

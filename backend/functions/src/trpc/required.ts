@@ -1,10 +1,11 @@
-import type { ApplicationResponse } from "../models/appResponse";
-import type { UserProfile } from "../models/user";
-import { isReviewCapable } from "../models/user";
-import { getForm } from "../services/forms";
-import { isAssignedInterviewer } from "../services/interviewAssignments";
-import { getResponse } from "../services/responses";
-import { isAssignedReviewer } from "../services/reviewAssignments";
+import type { ApplicationResponse } from "@backend/src/models/appResponse";
+import type { UserProfile } from "@backend/src/models/user";
+import { isReviewCapable } from "@backend/src/models/user";
+import { getForm } from "@backend/src/services/forms";
+import { isAssignedInterviewer } from "@backend/src/services/interviewAssignments";
+import { getResponse } from "@backend/src/services/responses";
+import { isAssignedReviewer } from "@backend/src/services/reviewAssignments";
+
 import { canReadResponse, isBoardOrAbove } from "./access";
 import { forbidden, orNotFound } from "./errors";
 

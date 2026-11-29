@@ -17,17 +17,16 @@ import {
   ApplicationResponseSubmitRequestSchema,
   RoleReviewRubricSchema,
 } from "@app-portal/shared/types";
-import { TRPCError } from "@trpc/server";
-import { Timestamp } from "firebase-admin/firestore";
-import { logger } from "firebase-functions";
-import { v4 as uuidv4 } from "uuid";
-import { z } from "zod";
-
-import type { ApplicationForm } from "../../models/appForm";
-import type { ApplicationResponse } from "../../models/appResponse";
-import { runTransaction } from "../../services/db";
-import { createForm, getForm, getForms, setForm } from "../../services/forms";
-import { listInterviewAssignmentsForInterviewer } from "../../services/interviewAssignments";
+import type { ApplicationForm } from "@backend/src/models/appForm";
+import type { ApplicationResponse } from "@backend/src/models/appResponse";
+import { runTransaction } from "@backend/src/services/db";
+import {
+  createForm,
+  getForm,
+  getForms,
+  setForm,
+} from "@backend/src/services/forms";
+import { listInterviewAssignmentsForInterviewer } from "@backend/src/services/interviewAssignments";
 import {
   createResponse,
   findUserResponseForForm,
@@ -38,18 +37,29 @@ import {
   listResponsesForUser,
   setResponse,
   updateResponse,
-} from "../../services/responses";
-import { listReviewAssignmentsForReviewer } from "../../services/reviewAssignments";
-import type { RubricKind } from "../../services/rubrics";
-import { replaceRubricsForForm } from "../../services/rubrics";
-import { createStatus } from "../../services/statuses";
-import { addActiveApplication } from "../../services/users";
-import { validateResponses } from "../../utils/validateResponses";
-import { canReadForm, isBoardOrAbove } from "../access";
-import { forbidden, SubmitValidationError } from "../errors";
-import { assertCanRespondToForm } from "../guards";
-import { authedProcedure, requireUser, roleProcedure, router } from "../init";
-import { ensureCanReadResponse, requireForm } from "../required";
+} from "@backend/src/services/responses";
+import { listReviewAssignmentsForReviewer } from "@backend/src/services/reviewAssignments";
+import type { RubricKind } from "@backend/src/services/rubrics";
+import { replaceRubricsForForm } from "@backend/src/services/rubrics";
+import { createStatus } from "@backend/src/services/statuses";
+import { addActiveApplication } from "@backend/src/services/users";
+import { canReadForm, isBoardOrAbove } from "@backend/src/trpc/access";
+import { forbidden, SubmitValidationError } from "@backend/src/trpc/errors";
+import { assertCanRespondToForm } from "@backend/src/trpc/guards";
+import {
+  authedProcedure,
+  requireUser,
+  roleProcedure,
+  router,
+} from "@backend/src/trpc/init";
+import { ensureCanReadResponse, requireForm } from "@backend/src/trpc/required";
+import { validateResponses } from "@backend/src/utils/validateResponses";
+import { TRPCError } from "@trpc/server";
+import { Timestamp } from "firebase-admin/firestore";
+import { logger } from "firebase-functions";
+import { v4 as uuidv4 } from "uuid";
+import { z } from "zod";
+
 import { reviewCapableProcedure } from "./rows/procedures";
 
 // Form IDs are used verbatim as Firestore document IDs.

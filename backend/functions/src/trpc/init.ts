@@ -1,12 +1,12 @@
 import type { PermissionRole } from "@app-portal/shared/constants";
+import type { UserProfile } from "@backend/src/models/user";
+import { getUser as fetchUser } from "@backend/src/services/users";
 import { initTRPC, TRPCError } from "@trpc/server";
 import * as admin from "firebase-admin";
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { logger } from "firebase-functions";
 import { ZodError } from "zod";
 
-import type { UserProfile } from "../models/user";
-import { getUser as fetchUser } from "../services/users";
 import type { Context } from "./context";
 import { RateLimitError, SubmitValidationError } from "./errors";
 import { transformer } from "./transformer";

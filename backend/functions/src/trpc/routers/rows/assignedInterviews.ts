@@ -1,12 +1,12 @@
 import type { ApplicationInterviewData } from "@app-portal/shared/types";
 import { calculateInterviewScore } from "@app-portal/shared/utils";
+import { isReviewCapable } from "@backend/src/models/user";
+import { listInterviewAssignmentsForResponse } from "@backend/src/services/interviewAssignments";
+import { listInterviewDataForResponse } from "@backend/src/services/interviewData";
+import { getUsers } from "@backend/src/services/users";
+import { requireForm, requireResponse } from "@backend/src/trpc/required";
 import { z } from "zod";
 
-import { isReviewCapable } from "../../../models/user";
-import { listInterviewAssignmentsForResponse } from "../../../services/interviewAssignments";
-import { listInterviewDataForResponse } from "../../../services/interviewData";
-import { getUsers } from "../../../services/users";
-import { requireForm, requireResponse } from "../../required";
 import {
   scoreWarning,
   assignedUserName,

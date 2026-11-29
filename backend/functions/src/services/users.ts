@@ -3,14 +3,16 @@ import {
   FirestoreCollection,
   PermissionRole,
 } from "@app-portal/shared/constants";
+import { db } from "@backend/src/index";
+import type { UserProfile } from "@backend/src/models/user";
+import {
+  isReviewCapable,
+  REVIEW_CAPABLE_ROLES,
+} from "@backend/src/models/user";
+import { getDocsById } from "@backend/src/utils/batch";
+import { appCollection } from "@backend/src/utils/firestore";
 import type { Transaction, UpdateData } from "firebase-admin/firestore";
 import { FieldValue } from "firebase-admin/firestore";
-
-import { db } from "..";
-import type { UserProfile } from "../models/user";
-import { isReviewCapable, REVIEW_CAPABLE_ROLES } from "../models/user";
-import { getDocsById } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 
 const users = () => appCollection(FirestoreCollection.Users);
 

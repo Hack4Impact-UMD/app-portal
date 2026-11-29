@@ -1,8 +1,7 @@
+import { failStaleJobs } from "@backend/src/services/gradingJobs";
 import { Timestamp } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { onSchedule } from "firebase-functions/v2/scheduler";
-
-import { failStaleJobs } from "../services/gradingJobs";
 
 const STALE_TIMEOUT_MINUTES = 30;
 

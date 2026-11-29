@@ -3,10 +3,6 @@ import type {
   ReviewCapableUserDTO,
   UserProfileDTO,
 } from "@app-portal/shared/types";
-import { TRPCError } from "@trpc/server";
-import { FieldValue } from "firebase-admin/firestore";
-import { z } from "zod";
-
 import {
   deleteUsers,
   getUser,
@@ -14,16 +10,20 @@ import {
   listUsers,
   setUsersRole,
   updateUser,
-} from "../../services/users";
-import { canEditRolePreferences, canReadUser } from "../access";
-import { forbidden, orNotFound } from "../errors";
+} from "@backend/src/services/users";
+import { canEditRolePreferences, canReadUser } from "@backend/src/trpc/access";
+import { forbidden, orNotFound } from "@backend/src/trpc/errors";
 import {
   authedProcedure,
   requireUser,
   router,
   signedInProcedure,
-} from "../init";
-import { requireReadableResponse } from "../required";
+} from "@backend/src/trpc/init";
+import { requireReadableResponse } from "@backend/src/trpc/required";
+import { TRPCError } from "@trpc/server";
+import { FieldValue } from "firebase-admin/firestore";
+import { z } from "zod";
+
 import { reviewingFor } from "./rows/helpers";
 import {
   reviewCapableProcedure,

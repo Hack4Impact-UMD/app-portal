@@ -1,7 +1,6 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { DecisionConfirmation } from "@app-portal/shared/types";
-
-import { appCollection } from "../utils/firestore";
+import { appCollection } from "@backend/src/utils/firestore";
 
 const decisions = () => appCollection(FirestoreCollection.DecisionStatus);
 

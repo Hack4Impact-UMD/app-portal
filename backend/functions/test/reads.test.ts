@@ -4,10 +4,10 @@ import {
   PermissionRole,
   ReviewStatus,
 } from "@app-portal/shared/constants";
+import { appCollection } from "@backend/src/utils/firestore";
 import { Timestamp } from "firebase-admin/firestore";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { appCollection } from "../src/utils/firestore";
 import {
   caller,
   createUser,

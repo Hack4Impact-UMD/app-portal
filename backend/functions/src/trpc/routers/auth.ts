@@ -9,26 +9,25 @@ import {
   updateUserSchema,
   userRegisterFormSchema,
 } from "@app-portal/shared/types";
+import type { ApplicationResponse } from "@backend/src/models/appResponse";
+import type { UserProfile } from "@backend/src/models/user";
+import { runTransaction } from "@backend/src/services/db";
+import { getForm } from "@backend/src/services/forms";
+import { setResponse } from "@backend/src/services/responses";
+import { createStatus } from "@backend/src/services/statuses";
+import { createUser, getUser, updateUser } from "@backend/src/services/users";
+import {
+  authedProcedure,
+  publicProcedure,
+  roleProcedure,
+  router,
+} from "@backend/src/trpc/init";
 import { TRPCError } from "@trpc/server";
 import * as admin from "firebase-admin";
 import { FirebaseAuthError } from "firebase-admin/auth";
 import { Timestamp } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { v4 as uuidv4 } from "uuid";
-
-import type { ApplicationResponse } from "../../models/appResponse";
-import type { UserProfile } from "../../models/user";
-import { runTransaction } from "../../services/db";
-import { getForm } from "../../services/forms";
-import { setResponse } from "../../services/responses";
-import { createStatus } from "../../services/statuses";
-import { createUser, getUser, updateUser } from "../../services/users";
-import {
-  authedProcedure,
-  publicProcedure,
-  roleProcedure,
-  router,
-} from "../init";
 
 function authErrorToTRPC(error: unknown): TRPCError {
   if (error instanceof TRPCError) return error;

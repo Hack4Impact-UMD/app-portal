@@ -1,8 +1,8 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { InterviewAssignment } from "@app-portal/shared/types";
+import { queryWhereIn } from "@backend/src/utils/batch";
+import { appCollection } from "@backend/src/utils/firestore";
 
-import { queryWhereIn } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 import { listDocs } from "./db";
 
 const assignments = () =>

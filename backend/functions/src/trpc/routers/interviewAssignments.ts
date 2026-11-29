@@ -1,18 +1,21 @@
 import { ApplicantRole, PermissionRole } from "@app-portal/shared/constants";
 import type { InterviewAssignment } from "@app-portal/shared/types";
-import { v4 as uuidv4 } from "uuid";
-import { z } from "zod";
-
 import {
   createInterviewAssignment,
   deleteInterviewAssignment,
   getInterviewAssignment,
   listInterviewAssignmentsForResponse,
-} from "../../services/interviewAssignments";
-import { canReadAssignedData, managesInterviewRole } from "../access";
-import { forbidden, orNotFound } from "../errors";
-import { requireUser, roleProcedure, router } from "../init";
-import { requireResponse } from "../required";
+} from "@backend/src/services/interviewAssignments";
+import {
+  canReadAssignedData,
+  managesInterviewRole,
+} from "@backend/src/trpc/access";
+import { forbidden, orNotFound } from "@backend/src/trpc/errors";
+import { requireUser, roleProcedure, router } from "@backend/src/trpc/init";
+import { requireResponse } from "@backend/src/trpc/required";
+import { v4 as uuidv4 } from "uuid";
+import { z } from "zod";
+
 import { reviewCapableProcedure } from "./rows/procedures";
 
 // The old rules barred super-reviewers from managing interview assignments.

@@ -3,17 +3,17 @@ import type {
   ApplicationReviewData,
 } from "@app-portal/shared/types";
 import { calculateReviewScore } from "@app-portal/shared/utils";
-import { TRPCError } from "@trpc/server";
-import { z } from "zod";
-
-import type { ApplicationForm } from "../../../models/appForm";
-import { listReviewAssignmentsForReviewer } from "../../../services/reviewAssignments";
+import type { ApplicationForm } from "@backend/src/models/appForm";
+import { listReviewAssignmentsForReviewer } from "@backend/src/services/reviewAssignments";
 import {
   listReviewDataForReviewer,
   listReviewDataForReviewers,
-} from "../../../services/reviewData";
-import { getUser, getUsers } from "../../../services/users";
-import { requireForm } from "../../required";
+} from "@backend/src/services/reviewData";
+import { getUser, getUsers } from "@backend/src/services/users";
+import { requireForm } from "@backend/src/trpc/required";
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+
 import {
   scoreWarning,
   requireUser,

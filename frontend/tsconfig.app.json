@@ -21,7 +21,9 @@
     "noUncheckedSideEffectImports": true,
     "customConditions": ["source"],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // resolves backend source pulled in via the functions/trpc type export
+      "@backend/*": ["../backend/functions/*"]
     }
   },
   "include": ["src"]

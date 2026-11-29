@@ -1,20 +1,20 @@
 import { ApplicantRole } from "@app-portal/shared/constants";
 import type { ApplicationInterviewData } from "@app-portal/shared/types";
 import { ApplicationInterviewDataSchema } from "@app-portal/shared/types";
-import { TRPCError } from "@trpc/server";
-import { v4 as uuidv4 } from "uuid";
-import { z } from "zod";
-
-import type { UserProfile } from "../../models/user";
+import type { UserProfile } from "@backend/src/models/user";
 import {
   createInterviewData,
   getInterviewData,
   updateInterviewData,
-} from "../../services/interviewData";
-import { canReadAssignedData } from "../access";
-import { forbidden, orNotFound } from "../errors";
-import { requireUser, router } from "../init";
-import { requireResponse } from "../required";
+} from "@backend/src/services/interviewData";
+import { canReadAssignedData } from "@backend/src/trpc/access";
+import { forbidden, orNotFound } from "@backend/src/trpc/errors";
+import { requireUser, router } from "@backend/src/trpc/init";
+import { requireResponse } from "@backend/src/trpc/required";
+import { TRPCError } from "@trpc/server";
+import { v4 as uuidv4 } from "uuid";
+import { z } from "zod";
+
 import { reviewCapableProcedure } from "./rows/procedures";
 
 function assertActive(user: UserProfile) {

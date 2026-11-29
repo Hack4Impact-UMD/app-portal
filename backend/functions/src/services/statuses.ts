@@ -4,10 +4,10 @@ import {
   ReviewStatus,
 } from "@app-portal/shared/constants";
 import type { InternalApplicationStatus } from "@app-portal/shared/types";
+import { queryWhereIn } from "@backend/src/utils/batch";
+import { appCollection } from "@backend/src/utils/firestore";
 import type { Transaction, UpdateData } from "firebase-admin/firestore";
 
-import { queryWhereIn } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 import { commitInChunks } from "./db";
 
 const statuses = () => appCollection(FirestoreCollection.ApplicationStatus);

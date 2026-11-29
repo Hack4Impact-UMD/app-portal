@@ -5,9 +5,9 @@ import {
 } from "@app-portal/shared/constants";
 import { RoleReviewRubricSchema } from "@app-portal/shared/types";
 import { validateRubricScoreKeys } from "@app-portal/shared/utils";
+import { appCollection } from "@backend/src/utils/firestore";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { appCollection } from "../src/utils/firestore";
 import {
   caller,
   createUser,

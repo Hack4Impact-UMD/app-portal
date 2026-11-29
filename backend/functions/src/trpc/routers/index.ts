@@ -1,4 +1,5 @@
-import { router } from "../init";
+import { router } from "@backend/src/trpc/init";
+
 import { applicationRouter } from "./application";
 import { authRouter } from "./auth";
 import { formsRouter } from "./forms";

@@ -5,15 +5,14 @@ import {
   bestGradingScore,
   countPreviouslyApplied,
 } from "@app-portal/shared/utils";
-
-import { listForms } from "../../../services/forms";
-import { listJobsForResponses } from "../../../services/gradingJobs";
+import { listForms } from "@backend/src/services/forms";
+import { listJobsForResponses } from "@backend/src/services/gradingJobs";
 import {
   listResponsesForForm,
   listResponsesForUsers,
-} from "../../../services/responses";
-import { listStatusesForResponses } from "../../../services/statuses";
-import { groupBy } from "../../../utils/batch";
+} from "@backend/src/services/responses";
+import { listStatusesForResponses } from "@backend/src/services/statuses";
+import { groupBy } from "@backend/src/utils/batch";
 
 export async function loadExpandedSubmittedResponses(formId: string) {
   const responses = await listResponsesForForm(formId);

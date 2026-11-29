@@ -4,17 +4,17 @@ import {
   calculateReviewScore,
   isInternalApplicant,
 } from "@app-portal/shared/utils";
+import { isReviewCapable } from "@backend/src/models/user";
+import { listInterviewAssignmentsForResponses } from "@backend/src/services/interviewAssignments";
+import { listInterviewDataForForm } from "@backend/src/services/interviewData";
+import { listReviewDataForForm } from "@backend/src/services/reviewData";
+import { listQualifiedStatusesForForm } from "@backend/src/services/statuses";
+import { getUsers } from "@backend/src/services/users";
+import { roleProcedure } from "@backend/src/trpc/init";
+import { requireForm } from "@backend/src/trpc/required";
+import { groupBy } from "@backend/src/utils/batch";
 import { z } from "zod";
 
-import { isReviewCapable } from "../../../models/user";
-import { listInterviewAssignmentsForResponses } from "../../../services/interviewAssignments";
-import { listInterviewDataForForm } from "../../../services/interviewData";
-import { listReviewDataForForm } from "../../../services/reviewData";
-import { listQualifiedStatusesForForm } from "../../../services/statuses";
-import { getUsers } from "../../../services/users";
-import { groupBy } from "../../../utils/batch";
-import { roleProcedure } from "../../init";
-import { requireForm } from "../../required";
 import { scoreWarning, requireUser } from "./helpers";
 import {
   loadExpandedSubmittedResponses,
