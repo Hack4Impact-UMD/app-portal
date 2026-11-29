@@ -1,10 +1,9 @@
 import { ApplicantRole, PermissionRole } from "@app-portal/shared/constants";
 import { isInternalApplicant } from "@app-portal/shared/utils";
+import type { UserProfile } from "@backend/src/models/user";
+import { isReviewCapable } from "@backend/src/models/user";
 import { TRPCError } from "@trpc/server";
 import { logger } from "firebase-functions";
-
-import type { UserProfile } from "../../../models/user";
-import { isReviewCapable } from "../../../models/user";
 
 export function scoreWarning(message: string) {
   logger.warn(`Score calculation: ${message}`);

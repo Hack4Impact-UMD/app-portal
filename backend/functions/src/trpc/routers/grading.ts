@@ -8,37 +8,41 @@ import {
   submitGradingJobSchema,
   submitStandaloneGradingJobSchema,
 } from "@app-portal/shared/types";
+import type { GradingJobPublic } from "@backend/src/models/autograder";
+import { runTransaction } from "@backend/src/services/db";
+import {
+  createJob,
+  listJobsForResponse,
+  listJobsForResponseInTx,
+  markJobFailed,
+} from "@backend/src/services/gradingJobs";
+import { canSubmitGrading } from "@backend/src/trpc/access";
+import { forbidden } from "@backend/src/trpc/errors";
+import {
+  assertGradingRateLimit,
+  gradingRateLimitError,
+  RATE_LIMITER_MAX_JOBS,
+  RATE_LIMITER_WINDOW_MS,
+} from "@backend/src/trpc/guards";
+import {
+  authedProcedure,
+  requireUser,
+  roleProcedure,
+  router,
+} from "@backend/src/trpc/init";
+import {
+  requireForm,
+  requireReadableResponse,
+  requireResponse,
+} from "@backend/src/trpc/required";
+import type { GradingTaskPayload } from "@backend/src/utils/cloudTasks";
+import { publishGradingTask } from "@backend/src/utils/cloudTasks";
 import { TRPCError } from "@trpc/server";
 import axios from "axios";
 import { Timestamp } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
-
-import type { GradingJobPublic } from "../../models/autograder";
-import { runTransaction } from "../../services/db";
-import {
-  createJob,
-  listJobsForResponse,
-  listJobsForResponseInTx,
-  markJobFailed,
-} from "../../services/gradingJobs";
-import type { GradingTaskPayload } from "../../utils/cloudTasks";
-import { publishGradingTask } from "../../utils/cloudTasks";
-import { canSubmitGrading } from "../access";
-import { forbidden } from "../errors";
-import {
-  assertGradingRateLimit,
-  gradingRateLimitError,
-  RATE_LIMITER_MAX_JOBS,
-  RATE_LIMITER_WINDOW_MS,
-} from "../guards";
-import { authedProcedure, requireUser, roleProcedure, router } from "../init";
-import {
-  requireForm,
-  requireReadableResponse,
-  requireResponse,
-} from "../required";
 
 // Publishes a grading task to the Professor grader. In the emulator this POSTs
 // directly to the local grader and returns immediately (fire-and-forget); in

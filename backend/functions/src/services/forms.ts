@@ -1,10 +1,9 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
+import { db } from "@backend/src/index";
+import type { ApplicationForm } from "@backend/src/models/appForm";
+import { getDocsById } from "@backend/src/utils/batch";
+import { appCollection } from "@backend/src/utils/firestore";
 import type { Transaction, UpdateData } from "firebase-admin/firestore";
-
-import { db } from "..";
-import type { ApplicationForm } from "../models/appForm";
-import { getDocsById } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 
 // gRPC status code Firestore returns when create() hits an existing document.
 const ALREADY_EXISTS = 6;
@@ -22,6 +21,13 @@ export function getForms(ids: Iterable<string>) {
 
 export async function listForms() {
   return (await forms().get()).docs.map((d) => ({ ...d.data(), id: d.id }));
+}
+
+export async function listFormActiveFlags() {
+  return (await forms().select("isActive").get()).docs.map((d) => ({
+    id: d.id,
+    isActive: d.get("isActive") === true,
+  }));
 }
 
 export async function listActiveForms() {

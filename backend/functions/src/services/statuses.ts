@@ -4,10 +4,10 @@ import {
   ReviewStatus,
 } from "@app-portal/shared/constants";
 import type { InternalApplicationStatus } from "@app-portal/shared/types";
+import { queryWhereIn } from "@backend/src/utils/batch";
+import { appCollection } from "@backend/src/utils/firestore";
 import type { Transaction, UpdateData } from "firebase-admin/firestore";
 
-import { queryWhereIn } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 import { commitInChunks } from "./db";
 
 const statuses = () => appCollection(FirestoreCollection.ApplicationStatus);
@@ -33,10 +33,6 @@ export async function listQualifiedStatusesForForm(formId: string) {
       .where("isQualified", "==", true)
       .get()
   ).docs.map((d) => d.data());
-}
-
-export function listStatusesForResponses(responseIds: string[]) {
-  return queryWhereIn(statuses(), "responseId", responseIds);
 }
 
 export async function getStatusForResponseRole(

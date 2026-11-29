@@ -1,9 +1,9 @@
+import { listInterviewAssignmentsForForm } from "@backend/src/services/interviewAssignments";
+import { listInterviewDataForForm } from "@backend/src/services/interviewData";
+import { listReviewCapableUsers } from "@backend/src/services/users";
+import { groupBy } from "@backend/src/utils/batch";
 import { z } from "zod";
 
-import { listInterviewAssignmentsForForm } from "../../../services/interviewAssignments";
-import { listInterviewDataForForm } from "../../../services/interviewData";
-import { listReviewCapableUsers } from "../../../services/users";
-import { groupBy } from "../../../utils/batch";
 import { superReviewerProcedure } from "./procedures";
 
 export const interviewers = superReviewerProcedure

@@ -1,11 +1,11 @@
 import { calculateReviewScore } from "@app-portal/shared/utils";
+import { getResponses } from "@backend/src/services/responses";
+import { listReviewAssignmentsForReviewer } from "@backend/src/services/reviewAssignments";
+import { listReviewDataForReviewer } from "@backend/src/services/reviewData";
+import { getUsers } from "@backend/src/services/users";
+import { requireForm } from "@backend/src/trpc/required";
 import { z } from "zod";
 
-import { getResponses } from "../../../services/responses";
-import { listReviewAssignmentsForReviewer } from "../../../services/reviewAssignments";
-import { listReviewDataForReviewer } from "../../../services/reviewData";
-import { getUsers } from "../../../services/users";
-import { requireForm } from "../../required";
 import { scoreWarning, firstByApplicantRole } from "./helpers";
 import { responseRoleKey, loadPreviouslyAppliedCounts } from "./loaders";
 import { reviewCapableProcedure } from "./procedures";

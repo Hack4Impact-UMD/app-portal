@@ -1,9 +1,9 @@
+import { listReviewAssignmentsForForm } from "@backend/src/services/reviewAssignments";
+import { listReviewDataForForm } from "@backend/src/services/reviewData";
+import { listReviewCapableUsers } from "@backend/src/services/users";
+import { groupBy } from "@backend/src/utils/batch";
 import { z } from "zod";
 
-import { listReviewAssignmentsForForm } from "../../../services/reviewAssignments";
-import { listReviewDataForForm } from "../../../services/reviewData";
-import { listReviewCapableUsers } from "../../../services/users";
-import { groupBy } from "../../../utils/batch";
 import { reviewingFor } from "./helpers";
 import { superReviewerProcedure } from "./procedures";
 

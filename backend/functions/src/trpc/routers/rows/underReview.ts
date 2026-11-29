@@ -3,20 +3,21 @@ import {
   calculateReviewScore,
   isInternalApplicant,
 } from "@app-portal/shared/utils";
+import type { ReviewCapableProfile } from "@backend/src/models/user";
+import { listReviewAssignmentsForForm } from "@backend/src/services/reviewAssignments";
+import { listReviewDataForForm } from "@backend/src/services/reviewData";
+import { listStatusesForForm } from "@backend/src/services/statuses";
+import { getUsers } from "@backend/src/services/users";
+import { roleProcedure } from "@backend/src/trpc/init";
+import { requireForm } from "@backend/src/trpc/required";
+import { groupBy } from "@backend/src/utils/batch";
 import { z } from "zod";
 
-import type { ReviewCapableProfile } from "../../../models/user";
-import { listReviewAssignmentsForResponses } from "../../../services/reviewAssignments";
-import { listReviewDataForForm } from "../../../services/reviewData";
-import { getUsers } from "../../../services/users";
-import { groupBy } from "../../../utils/batch";
-import { roleProcedure } from "../../init";
-import { requireForm } from "../../required";
 import { scoreWarning, requireUser } from "./helpers";
 import {
   loadExpandedSubmittedResponses,
   responseRoleKey,
-  loadStatusesByResponseRole,
+  indexStatusesByResponseRole,
   loadBestGradingScores,
   loadPreviouslyAppliedCounts,
 } from "./loaders";
@@ -27,30 +28,27 @@ export const underReview = roleProcedure([
 ])
   .input(z.object({ formId: z.string() }))
   .query(async ({ input: { formId } }) => {
-    const [form, applications] = await Promise.all([
-      requireForm(formId),
-      loadExpandedSubmittedResponses(formId),
-    ]);
+    const [form, applications, reviewData, assignments, formStatuses] =
+      await Promise.all([
+        requireForm(formId),
+        loadExpandedSubmittedResponses(formId),
+        listReviewDataForForm(formId),
+        listReviewAssignmentsForForm(formId),
+        listStatusesForForm(formId),
+      ]);
 
     const responseIds = [...new Set(applications.map(({ app }) => app.id))];
     const userIds = [...new Set(applications.map(({ app }) => app.userId))];
 
-    const [
-      users,
-      reviewData,
-      assignments,
-      gradingScores,
-      statuses,
-      previouslyApplied,
-    ] = await Promise.all([
-      getUsers(userIds),
-      listReviewDataForForm(formId),
-      listReviewAssignmentsForResponses(responseIds),
-      loadBestGradingScores(responseIds),
-      loadStatusesByResponseRole(responseIds),
-      loadPreviouslyAppliedCounts(userIds),
-    ]);
+    const [users, reviewers, gradingScores, previouslyApplied] =
+      await Promise.all([
+        getUsers(userIds),
+        getUsers(assignments.map((a) => a.reviewerId)),
+        loadBestGradingScores(responseIds),
+        loadPreviouslyAppliedCounts(userIds),
+      ]);
 
+    const statuses = indexStatusesByResponseRole(formStatuses);
     const reviewsByKey = groupBy(reviewData, (r) =>
       responseRoleKey(r.applicationResponseId, r.forRole),
     );
@@ -58,7 +56,6 @@ export const underReview = roleProcedure([
       assignments,
       (a) => a.applicationResponseId,
     );
-    const reviewers = await getUsers(assignments.map((a) => a.reviewerId));
 
     return applications.map(({ app, role }, index) => {
       const user = requireUser(users, app.userId);

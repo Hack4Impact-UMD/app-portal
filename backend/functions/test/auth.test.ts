@@ -5,10 +5,10 @@ import {
   PermissionRole,
   ReviewStatus,
 } from "@app-portal/shared/constants";
+import { appCollection } from "@backend/src/utils/firestore";
 import * as admin from "firebase-admin";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { appCollection } from "../src/utils/firestore";
 import {
   caller,
   createUser,

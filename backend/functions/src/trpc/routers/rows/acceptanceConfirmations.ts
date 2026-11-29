@@ -1,10 +1,10 @@
 import type { InternalApplicationStatus } from "@app-portal/shared/types";
+import { listConfirmationsForForm } from "@backend/src/services/decisions";
+import { getStatusesByIds } from "@backend/src/services/statuses";
+import { getUsers } from "@backend/src/services/users";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { listConfirmationsForForm } from "../../../services/decisions";
-import { getStatusesByIds } from "../../../services/statuses";
-import { getUsers } from "../../../services/users";
 import { requireUser } from "./helpers";
 import { superReviewerProcedure } from "./procedures";
 

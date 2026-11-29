@@ -1,10 +1,9 @@
 import type { ApplicantRole } from "@app-portal/shared/constants";
 import { PermissionRole } from "@app-portal/shared/constants";
-
-import type { ApplicationForm } from "../models/appForm";
-import type { ApplicationResponse } from "../models/appResponse";
-import type { UserProfile } from "../models/user";
-import { isReviewCapable } from "../models/user";
+import type { ApplicationForm } from "@backend/src/models/appForm";
+import type { ApplicationResponse } from "@backend/src/models/appResponse";
+import type { UserProfile } from "@backend/src/models/user";
+import { isReviewCapable } from "@backend/src/models/user";
 
 // Mirror the old Firestore rules so moving reads server-side doesn't widen access.
 

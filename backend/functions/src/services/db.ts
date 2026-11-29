@@ -1,11 +1,10 @@
+import { db } from "@backend/src/index";
 import type {
   DocumentData,
   Query,
   Transaction,
   WriteBatch,
 } from "firebase-admin/firestore";
-
-import { db } from "..";
 
 export function runTransaction<T>(fn: (tx: Transaction) => Promise<T>) {
   return db.runTransaction(fn);

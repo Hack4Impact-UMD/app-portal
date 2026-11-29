@@ -1,4 +1,5 @@
-import { router } from "../../init";
+import { router } from "@backend/src/trpc/init";
+
 import { acceptanceConfirmations } from "./acceptanceConfirmations";
 import { assignedInterviews } from "./assignedInterviews";
 import { assignedReviews } from "./assignedReviews";

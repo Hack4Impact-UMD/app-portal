@@ -7,17 +7,16 @@ import {
   ReviewStatus,
 } from "@app-portal/shared/constants";
 import type { InternalApplicationStatus } from "@app-portal/shared/types";
+import type { ApplicationForm } from "@backend/src/models/appForm";
+import type { ApplicationResponse } from "@backend/src/models/appResponse";
+import type { UserProfile } from "@backend/src/models/user";
+import "@backend/src/index";
+import type { Context } from "@backend/src/trpc/context";
+import { appRouter } from "@backend/src/trpc/routers";
+import { appCollection } from "@backend/src/utils/firestore";
 import * as admin from "firebase-admin";
 import { Timestamp } from "firebase-admin/firestore";
 import { v4 as uuidv4 } from "uuid";
-
-import "../src/index";
-import type { ApplicationForm } from "../src/models/appForm";
-import type { ApplicationResponse } from "../src/models/appResponse";
-import type { UserProfile } from "../src/models/user";
-import type { Context } from "../src/trpc/context";
-import { appRouter } from "../src/trpc/routers";
-import { appCollection } from "../src/utils/firestore";
 
 const FIRESTORE_HOST = process.env.FIRESTORE_EMULATOR_HOST;
 const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST;

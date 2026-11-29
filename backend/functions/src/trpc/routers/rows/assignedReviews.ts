@@ -1,12 +1,12 @@
 import type { ApplicationReviewData } from "@app-portal/shared/types";
 import { calculateReviewScore } from "@app-portal/shared/utils";
+import { isReviewCapable } from "@backend/src/models/user";
+import { listReviewAssignmentsForResponse } from "@backend/src/services/reviewAssignments";
+import { listReviewDataForResponse } from "@backend/src/services/reviewData";
+import { getUsers } from "@backend/src/services/users";
+import { requireForm, requireResponse } from "@backend/src/trpc/required";
 import { z } from "zod";
 
-import { isReviewCapable } from "../../../models/user";
-import { listReviewAssignmentsForResponse } from "../../../services/reviewAssignments";
-import { listReviewDataForResponse } from "../../../services/reviewData";
-import { getUsers } from "../../../services/users";
-import { requireForm, requireResponse } from "../../required";
 import {
   scoreWarning,
   assignedUserName,

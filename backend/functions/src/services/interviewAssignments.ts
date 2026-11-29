@@ -1,8 +1,7 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { InterviewAssignment } from "@app-portal/shared/types";
+import { appCollection } from "@backend/src/utils/firestore";
 
-import { queryWhereIn } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 import { listDocs } from "./db";
 
 const assignments = () =>
@@ -32,10 +31,6 @@ export function listInterviewAssignmentsForResponse(responseId: string) {
   return listDocs(
     assignments().where("applicationResponseId", "==", responseId),
   );
-}
-
-export function listInterviewAssignmentsForResponses(responseIds: string[]) {
-  return queryWhereIn(assignments(), "applicationResponseId", responseIds);
 }
 
 export async function isAssignedInterviewer(

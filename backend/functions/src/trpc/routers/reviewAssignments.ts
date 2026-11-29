@@ -1,11 +1,10 @@
 import { ApplicantRole } from "@app-portal/shared/constants";
 import type { AppReviewAssignment } from "@app-portal/shared/types";
-import { TRPCError } from "@trpc/server";
-import { v4 as uuidv4 } from "uuid";
-import { z } from "zod";
-
-import type { ApplicationResponse } from "../../models/appResponse";
-import { getResponses, listResponsesForForm } from "../../services/responses";
+import type { ApplicationResponse } from "@backend/src/models/appResponse";
+import {
+  getResponses,
+  listResponsesForForm,
+} from "@backend/src/services/responses";
 import {
   createReviewAssignment,
   createReviewAssignments,
@@ -13,17 +12,21 @@ import {
   getReviewAssignment,
   listReviewAssignmentsForForm,
   listReviewAssignmentsForReviewer,
-} from "../../services/reviewAssignments";
+} from "@backend/src/services/reviewAssignments";
 import {
   hasReviewStarted,
   listReviewDataForForm,
-} from "../../services/reviewData";
-import { getUsers, listReviewCapableUsers } from "../../services/users";
-import { calculateBootcampAssignmentPlan } from "../../utils/autoAssign";
-import { canReadAssignedData } from "../access";
-import { forbidden, orNotFound } from "../errors";
-import { requireUser, router } from "../init";
-import { requireResponse } from "../required";
+} from "@backend/src/services/reviewData";
+import { getUsers, listReviewCapableUsers } from "@backend/src/services/users";
+import { canReadAssignedData } from "@backend/src/trpc/access";
+import { forbidden, orNotFound } from "@backend/src/trpc/errors";
+import { requireUser, router } from "@backend/src/trpc/init";
+import { requireResponse } from "@backend/src/trpc/required";
+import { calculateBootcampAssignmentPlan } from "@backend/src/utils/autoAssign";
+import { TRPCError } from "@trpc/server";
+import { v4 as uuidv4 } from "uuid";
+import { z } from "zod";
+
 import {
   reviewCapableProcedure,
   superReviewerProcedure,

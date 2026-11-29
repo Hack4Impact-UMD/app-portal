@@ -4,22 +4,22 @@ import {
   calculateReviewScore,
   isInternalApplicant,
 } from "@app-portal/shared/utils";
+import { isReviewCapable } from "@backend/src/models/user";
+import { listInterviewAssignmentsForForm } from "@backend/src/services/interviewAssignments";
+import { listInterviewDataForForm } from "@backend/src/services/interviewData";
+import { listReviewDataForForm } from "@backend/src/services/reviewData";
+import { listQualifiedStatusesForForm } from "@backend/src/services/statuses";
+import { getUsers } from "@backend/src/services/users";
+import { roleProcedure } from "@backend/src/trpc/init";
+import { requireForm } from "@backend/src/trpc/required";
+import { groupBy } from "@backend/src/utils/batch";
 import { z } from "zod";
 
-import { isReviewCapable } from "../../../models/user";
-import { listInterviewAssignmentsForResponses } from "../../../services/interviewAssignments";
-import { listInterviewDataForForm } from "../../../services/interviewData";
-import { listReviewDataForForm } from "../../../services/reviewData";
-import { listQualifiedStatusesForForm } from "../../../services/statuses";
-import { getUsers } from "../../../services/users";
-import { groupBy } from "../../../utils/batch";
-import { roleProcedure } from "../../init";
-import { requireForm } from "../../required";
 import { scoreWarning, requireUser } from "./helpers";
 import {
   loadExpandedSubmittedResponses,
   responseRoleKey,
-  loadStatusesByResponseRole,
+  indexStatusesByResponseRole,
   loadBestGradingScores,
 } from "./loaders";
 
@@ -34,10 +34,20 @@ export const qualified = roleProcedure([
         ? (ctx.user.applicantRoles ?? [])
         : undefined;
 
-    const [form, expanded, qualifiedStatuses] = await Promise.all([
+    const [
+      form,
+      expanded,
+      qualifiedStatuses,
+      interviewAssignments,
+      interviewData,
+      reviewData,
+    ] = await Promise.all([
       requireForm(formId),
       loadExpandedSubmittedResponses(formId),
       listQualifiedStatusesForForm(formId),
+      listInterviewAssignmentsForForm(formId),
+      listInterviewDataForForm(formId),
+      listReviewDataForForm(formId),
     ]);
 
     const qualifiedSet = new Set(
@@ -51,22 +61,14 @@ export const qualified = roleProcedure([
 
     const responseIds = [...new Set(applications.map(({ app }) => app.id))];
 
-    const [
-      users,
-      interviewAssignments,
-      interviewData,
-      reviewData,
-      gradingScores,
-      statuses,
-    ] = await Promise.all([
+    const [users, interviewers, gradingScores] = await Promise.all([
       getUsers(applications.map(({ app }) => app.userId)),
-      listInterviewAssignmentsForResponses(responseIds),
-      listInterviewDataForForm(formId),
-      listReviewDataForForm(formId),
+      getUsers(interviewAssignments.map((a) => a.interviewerId)),
       loadBestGradingScores(responseIds),
-      loadStatusesByResponseRole(responseIds),
     ]);
 
+    // every row is a qualified (response, role), so its status is already loaded
+    const statuses = indexStatusesByResponseRole(qualifiedStatuses);
     const assignmentsByResponse = groupBy(
       interviewAssignments,
       (a) => a.applicationResponseId,
@@ -76,9 +78,6 @@ export const qualified = roleProcedure([
     );
     const reviewsByKey = groupBy(reviewData, (r) =>
       responseRoleKey(r.applicationResponseId, r.forRole),
-    );
-    const interviewers = await getUsers(
-      interviewAssignments.map((a) => a.interviewerId),
     );
 
     return applications.map(({ app, role }, index) => {

@@ -3,10 +3,10 @@ import type {
   AppReviewAssignment,
   ApplicationReviewData,
 } from "@app-portal/shared/types";
+import { queryWhereIn } from "@backend/src/utils/batch";
+import { appCollection } from "@backend/src/utils/firestore";
 import type { UpdateData } from "firebase-admin/firestore";
 
-import { queryWhereIn } from "../utils/batch";
-import { appCollection } from "../utils/firestore";
 import { listDocs } from "./db";
 
 const reviewData = () => appCollection(FirestoreCollection.ReviewData);

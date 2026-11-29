@@ -1,10 +1,9 @@
+import { db } from "@backend/src/index";
 import type {
   CollectionReference,
   DocumentData,
   Query,
 } from "firebase-admin/firestore";
-
-import { db } from "..";
 
 const IN_QUERY_LIMIT = 30;
 

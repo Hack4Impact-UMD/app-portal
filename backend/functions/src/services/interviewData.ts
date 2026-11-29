@@ -1,8 +1,8 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { ApplicationInterviewData } from "@app-portal/shared/types";
+import { appCollection } from "@backend/src/utils/firestore";
 import type { UpdateData } from "firebase-admin/firestore";
 
-import { appCollection } from "../utils/firestore";
 import { listDocs } from "./db";
 
 const interviewData = () => appCollection(FirestoreCollection.InterviewData);

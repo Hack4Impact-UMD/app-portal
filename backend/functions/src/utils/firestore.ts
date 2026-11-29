@@ -9,13 +9,12 @@ import type {
   InterviewAssignment,
   RoleReviewRubric,
 } from "@app-portal/shared/types";
+import { db } from "@backend/src/index";
+import type { ApplicationForm } from "@backend/src/models/appForm";
+import type { ApplicationResponse } from "@backend/src/models/appResponse";
+import type { GradingJobPublic } from "@backend/src/models/autograder";
+import type { UserProfile } from "@backend/src/models/user";
 import type { CollectionReference } from "firebase-admin/firestore";
-
-import { db } from "..";
-import type { ApplicationForm } from "../models/appForm";
-import type { ApplicationResponse } from "../models/appResponse";
-import type { GradingJobPublic } from "../models/autograder";
-import type { UserProfile } from "../models/user";
 
 type ServerCollectionData = {
   [FirestoreCollection.Users]: UserProfile;

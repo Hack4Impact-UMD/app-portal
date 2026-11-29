@@ -1,6 +1,6 @@
 import { PermissionRole } from "@app-portal/shared/constants";
+import { listUsersByRole } from "@backend/src/services/users";
 
-import { listUsersByRole } from "../../../services/users";
 import { superReviewerProcedure } from "./procedures";
 
 export const boardMembers = superReviewerProcedure.query(async () => {

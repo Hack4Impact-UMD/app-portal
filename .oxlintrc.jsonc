@@ -1,9 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "typescript",
-    "import"
-  ],
+  "plugins": ["typescript", "import"],
   "categories": {
     "correctness": "off",
   },
@@ -134,20 +131,13 @@
         "fixStyle": "separate-type-imports",
       },
     ],
-    "import/consistent-type-specifier-style": [
-      "error",
-      "prefer-top-level"
-    ],
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
     "typescript/no-inferrable-types": "error",
   },
   "overrides": [
     {
-      "files": [
-        "frontend/**/*.{ts,tsx}"
-      ],
-      "plugins": [
-        "react"
-      ],
+      "files": ["frontend/**/*.{ts,tsx}"],
+      "plugins": ["react"],
       "env": {
         "browser": true,
         "es2020": true,
@@ -204,9 +194,7 @@
       },
     },
     {
-      "files": [
-        "backend/functions/**/*.{js,ts}"
-      ],
+      "files": ["backend/functions/**/*.{js,ts}"],
       "env": {
         "node": true,
       },
@@ -216,6 +204,7 @@
         "import/no-named-as-default": "warn",
         "import/no-named-as-default-member": "warn",
         "import/no-duplicates": "warn",
+        "import/no-relative-parent-imports": "error",
         "no-restricted-properties": [
           "error",
           {
@@ -228,9 +217,7 @@
     },
     // location of typed firestore helper on backend
     {
-      "files": [
-        "backend/functions/src/utils/firestore.ts"
-      ],
+      "files": ["backend/functions/src/utils/firestore.ts"],
       "rules": {
         "no-restricted-properties": "off",
       },
