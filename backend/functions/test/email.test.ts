@@ -1,16 +1,8 @@
 import { ApplicantRole } from "@app-portal/shared/constants";
-import {
-  bedrockClient,
-  sendSubmissionConfirmation,
-} from "@backend/src/services/email";
-import type {
-  AxiosAdapter,
-  AxiosResponse,
-  InternalAxiosRequestConfig,
-} from "axios";
-import { AxiosError } from "axios";
-import type { Mock } from "vitest";
+import { sendSubmissionConfirmation } from "@backend/src/services/email";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { failed, mockBedrock, sent } from "./bedrock";
 
 const props = {
   firstName: "Ada",
@@ -19,57 +11,15 @@ const props = {
   submittedAt: new Date("2026-12-01T15:00:00Z"),
 };
 
-type Reply = {
-  status: number;
-  data: unknown;
-  headers?: Record<string, string>;
-};
-
-const sent: Reply = { status: 200, data: { id: "e1", status: "sent" } };
-const failed = (status: number, headers?: Record<string, string>): Reply => ({
-  status,
-  data: { error: "nope" },
-  headers,
-});
-
-// Mirrors axios' own settle() so the retry interceptors see real responses.
-function reply(config: InternalAxiosRequestConfig, r: Reply) {
-  const res: AxiosResponse = {
-    status: r.status,
-    statusText: "",
-    headers: r.headers ?? {},
-    data: r.data,
-    config,
-  };
-  if (config.validateStatus?.(res.status) ?? true) return Promise.resolve(res);
-  return Promise.reject(
-    new AxiosError(
-      `Request failed with status code ${r.status}`,
-      AxiosError.ERR_BAD_RESPONSE,
-      config,
-      null,
-      res,
-    ),
-  );
-}
-
 describe("sendSubmissionConfirmation", () => {
-  let adapter: Mock<AxiosAdapter>;
-  let replies: Reply[];
-
-  function respondWith(...r: Reply[]) {
-    replies = r;
-  }
+  let bedrock: ReturnType<typeof mockBedrock>;
+  let adapter: ReturnType<typeof mockBedrock>["adapter"];
+  let respondWith: ReturnType<typeof mockBedrock>["respondWith"];
 
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.stubEnv("BEDROCK_API_KEY", "test-key");
-    vi.stubEnv("EMAIL_FROM", "apply@example.org");
-    replies = [];
-    adapter = vi.fn<AxiosAdapter>((config) =>
-      reply(config, replies.length > 1 ? replies.shift()! : replies[0]),
-    );
-    bedrockClient.defaults.adapter = adapter;
+    bedrock = mockBedrock();
+    ({ adapter, respondWith } = bedrock);
   });
 
   afterEach(() => {

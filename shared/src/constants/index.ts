@@ -12,6 +12,7 @@ export enum FirestoreCollection {
   InterviewAssignments = "interview-assignments",
   GradingJobsPublic = "grading-jobs-public",
   GradingJobsInternal = "grading-jobs-internal",
+  EmailOutbox = "email-outbox",
 }
 
 export enum PermissionRole {
