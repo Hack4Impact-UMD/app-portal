@@ -257,6 +257,7 @@ function StatusPage() {
                       {application.rolesApplied
                         .filter(
                           (r) =>
+                            !acceptedRoles ||
                             acceptedRoles?.length === 0 ||
                             acceptedRoles?.includes(r),
                         )
