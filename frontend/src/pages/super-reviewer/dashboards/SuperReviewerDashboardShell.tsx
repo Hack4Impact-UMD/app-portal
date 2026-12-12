@@ -59,7 +59,7 @@ export default function SuperReviewerDashboardShell() {
       setReleaseConfirm("");
       if (!formId) throw new Error("Invalid form ID");
 
-      await trpcClient.forms.setDecisionsReleased.mutate({
+      return await trpcClient.forms.setDecisionsReleased.mutate({
         id: formId,
         released,
       });
@@ -75,8 +75,10 @@ export default function SuperReviewerDashboardShell() {
         `Failed to release decisions: ${err.name} - ${err.message}`,
       );
     },
-    onSuccess: () => {
-      throwSuccessToast("Successfully released decisions!");
+    onSuccess: ({ emailsQueued }) => {
+      throwSuccessToast(
+        `Successfully released decisions and queued ${emailsQueued} notification emails!`,
+      );
     },
   });
 
@@ -327,7 +329,8 @@ export default function SuperReviewerDashboardShell() {
                 <AlertDialogTitle>Confirm decision release</AlertDialogTitle>
                 <AlertDialogDescription>
                   Releasing decisions will immediately make them viewable on
-                  applicant decision pages.
+                  applicant decision pages and automatically notify applicants
+                  via email. This action cannot be undone.
                   <strong> To confirm this action, type "I confirm"</strong>
                 </AlertDialogDescription>
                 <Input

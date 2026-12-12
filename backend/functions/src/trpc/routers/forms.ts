@@ -1,5 +1,6 @@
 import type { ApplicationFormDTO } from "@app-portal/shared/types";
-import { isDecided } from "@app-portal/shared/utils";
+import { isDecided, isInternalApplicant } from "@app-portal/shared/utils";
+import { queueDecisionsReleasedEmails } from "@backend/src/services/email";
 import {
   listActiveForms,
   listForms,
@@ -7,7 +8,9 @@ import {
   setActiveForm,
   updateForm,
 } from "@backend/src/services/forms";
+import { getResponses } from "@backend/src/services/responses";
 import { listStatusesForForm } from "@backend/src/services/statuses";
+import { getUsers } from "@backend/src/services/users";
 import { canReadForm } from "@backend/src/trpc/access";
 import { forbidden } from "@backend/src/trpc/errors";
 import { authedProcedure, requireUser, router } from "@backend/src/trpc/init";
@@ -17,6 +20,7 @@ import {
 } from "@backend/src/trpc/required";
 import { TRPCError } from "@trpc/server";
 import { Timestamp } from "firebase-admin/firestore";
+import { logger } from "firebase-functions";
 import { z } from "zod";
 
 import {
@@ -70,18 +74,35 @@ export const formsRouter = router({
   setDecisionsReleased: superReviewerProcedure
     .input(z.object({ id: z.string().min(1), released: z.boolean() }))
     .mutation(async ({ input }) => {
-      await requireForm(input.id);
-      if (input.released) {
-        const statuses = await listStatusesForForm(input.id);
-        if (statuses.some((s) => !isDecided(s.status))) {
-          throw new TRPCError({
-            code: "PRECONDITION_FAILED",
-            message:
-              "Some applicants have not been decided yet. Can't release decisions.",
-          });
-        }
+      const form = await requireForm(input.id);
+      if (!input.released) {
+        await updateForm(input.id, { decisionsReleased: false });
+        return { emailsQueued: 0 };
       }
-      await updateForm(input.id, { decisionsReleased: input.released });
+
+      const statuses = await listStatusesForForm(input.id);
+      if (statuses.some((s) => !isDecided(s.status))) {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message:
+            "Some applicants have not been decided yet. Can't release decisions.",
+        });
+      }
+      await updateForm(input.id, { decisionsReleased: true });
+      if (form.decisionsReleased) return { emailsQueued: 0 };
+
+      const responses = await getResponses(statuses.map((s) => s.responseId));
+      const users = await getUsers(
+        [...responses.values()].map((r) => r.userId),
+      );
+      const recipients = [...users.values()].filter(
+        (u) => !isInternalApplicant(u),
+      );
+      const emailsQueued = await queueDecisionsReleasedEmails(form, recipients);
+      logger.info(
+        `Queued ${emailsQueued} decision emails for form ${form.id} (${recipients.length} recipients)`,
+      );
+      return { emailsQueued };
     }),
 
   setActive: superReviewerProcedure

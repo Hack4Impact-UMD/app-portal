@@ -14,6 +14,7 @@ import { onRequest } from "firebase-functions/v2/https";
 import app from "./app";
 import { acceptGithubInvitationsOnSchedule } from "./scheduled/acceptGithubInvitations";
 import { cleanupStaleJobsOnSchedule } from "./scheduled/cleanupStaleJobs";
+import { processEmailOutboxOnSchedule } from "./scheduled/processEmailOutbox";
 // import { uploadMockData } from "./utils/mockData";
 
 admin.initializeApp();
@@ -34,4 +35,8 @@ export const api = onRequest(
   app,
 );
 
-export { cleanupStaleJobsOnSchedule, acceptGithubInvitationsOnSchedule };
+export {
+  cleanupStaleJobsOnSchedule,
+  acceptGithubInvitationsOnSchedule,
+  processEmailOutboxOnSchedule,
+};
