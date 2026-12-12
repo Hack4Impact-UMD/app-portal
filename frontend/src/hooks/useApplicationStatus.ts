@@ -13,3 +13,11 @@ export function useMyApplicationStatus(
     ),
   );
 }
+
+export function useMyAcceptedRoles(responseId?: string) {
+  return useQuery(
+    trpc.status.getAcceptedRoles.queryOptions(
+      responseId ? { responseId } : skipToken,
+    ),
+  );
+}

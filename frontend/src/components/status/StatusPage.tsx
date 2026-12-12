@@ -4,6 +4,7 @@ import { Fragment, useMemo, useState } from "react";
 
 import { trpc } from "@/config/trpc";
 import { useApplicationResponsesAndSemesters } from "@/hooks/useApplicationResponseAndSemesters.ts";
+import { useMyAcceptedRoles } from "@/hooks/useApplicationStatus.ts";
 import { useAuth } from "@/hooks/useAuth.ts";
 import type { ApplicationResponse } from "@/types/types.ts";
 
@@ -72,6 +73,28 @@ function useTimelineStep() {
       return status;
     },
   });
+}
+
+function StatusRows({ application }: { application: ApplicationResponse }) {
+  const { data: acceptedRoles = [] } = useMyAcceptedRoles(application.id);
+  return (
+    <>
+      {application.rolesApplied
+        .filter(
+          (r) =>
+            !acceptedRoles ||
+            acceptedRoles?.length === 0 ||
+            acceptedRoles?.includes(r),
+        )
+        .map((role) => (
+          <ApplicationResponseRow
+            key={application.id + role}
+            response={application}
+            role={role}
+          />
+        ))}
+    </>
+  );
 }
 
 function StatusPage() {
@@ -248,15 +271,10 @@ function StatusPage() {
                 </thead>
                 <tbody>
                   {activeList.map((application) => (
-                    <Fragment key={application.id}>
-                      {application.rolesApplied.map((role) => (
-                        <ApplicationResponseRow
-                          key={application.id + role}
-                          response={application}
-                          role={role}
-                        />
-                      ))}
-                    </Fragment>
+                    <StatusRows
+                      key={application.id}
+                      application={application}
+                    />
                   ))}
                 </tbody>
               </table>

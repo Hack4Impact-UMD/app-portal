@@ -1,4 +1,4 @@
-import { ReviewStatus } from "@app-portal/shared/constants";
+import { ApplicantRole, ReviewStatus } from "@app-portal/shared/constants";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
@@ -61,4 +61,46 @@ test("hides the decision until decisions are released", async ({ page }) => {
 
   await expect(applicationRow(page)).toContainText("Decided");
   await expect(page.getByRole("link", { name: "View Decision" })).toBeVisible();
+});
+
+test("only shows the accepted role once decisions are released", async ({
+  page,
+}) => {
+  const applicant = await createApplicant("Alex");
+  await seedSubmittedApplication(applicant.uid, {
+    [ApplicantRole.Engineer]: ReviewStatus.Accepted,
+    [ApplicantRole.Designer]: ReviewStatus.Denied,
+  });
+
+  await logInAsApplicant(page, applicant.email);
+  await page.goto("/apply/status");
+
+  await expect(applicationRow(page)).toHaveCount(2);
+  await expect(
+    applicationRow(page).filter({ hasText: "Engineer" }),
+  ).toHaveCount(1);
+  await expect(
+    applicationRow(page).filter({ hasText: "Designer" }),
+  ).toHaveCount(1);
+
+  await setDecisionsReleased(true);
+  await page.reload();
+
+  await expect(applicationRow(page)).toHaveCount(1);
+  await expect(applicationRow(page)).toContainText("Engineer");
+  await expect(page.getByRole("link", { name: "View Decision" })).toBeVisible();
+});
+
+test("shows every role when none were accepted", async ({ page }) => {
+  const applicant = await createApplicant("Wren");
+  await seedSubmittedApplication(applicant.uid, {
+    [ApplicantRole.Engineer]: ReviewStatus.Waitlisted,
+    [ApplicantRole.Designer]: ReviewStatus.Denied,
+  });
+  await setDecisionsReleased(true);
+
+  await logInAsApplicant(page, applicant.email);
+  await page.goto("/apply/status");
+
+  await expect(applicationRow(page)).toHaveCount(2);
 });
