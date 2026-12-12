@@ -75,6 +75,28 @@ function useTimelineStep() {
   });
 }
 
+function StatusRows({ application }: { application: ApplicationResponse }) {
+  const { data: acceptedRoles = [] } = useMyAcceptedRoles(application.id);
+  return (
+    <Fragment key={application.id}>
+      {application.rolesApplied
+        .filter(
+          (r) =>
+            !acceptedRoles ||
+            acceptedRoles?.length === 0 ||
+            acceptedRoles?.includes(r),
+        )
+        .map((role) => (
+          <ApplicationResponseRow
+            key={application.id + role}
+            response={application}
+            role={role}
+          />
+        ))}
+    </Fragment>
+  );
+}
+
 function StatusPage() {
   const [activeTab, setActiveTab] = useState<"active" | "inactive">("active");
   const {
@@ -91,10 +113,6 @@ function StatusPage() {
   const inactiveApplications = useMemo(
     () => applications?.filter((app) => !app.active) ?? [],
     [applications],
-  );
-
-  const { data: acceptedRoles = [] } = useMyAcceptedRoles(
-    activeApplications[0]?.id,
   );
 
   const activeList =
@@ -253,22 +271,7 @@ function StatusPage() {
                 </thead>
                 <tbody>
                   {activeList.map((application) => (
-                    <Fragment key={application.id}>
-                      {application.rolesApplied
-                        .filter(
-                          (r) =>
-                            !acceptedRoles ||
-                            acceptedRoles?.length === 0 ||
-                            acceptedRoles?.includes(r),
-                        )
-                        .map((role) => (
-                          <ApplicationResponseRow
-                            key={application.id + role}
-                            response={application}
-                            role={role}
-                          />
-                        ))}
-                    </Fragment>
+                    <StatusRows application={application} />
                   ))}
                 </tbody>
               </table>
