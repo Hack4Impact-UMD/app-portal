@@ -78,7 +78,7 @@ function useTimelineStep() {
 function StatusRows({ application }: { application: ApplicationResponse }) {
   const { data: acceptedRoles = [] } = useMyAcceptedRoles(application.id);
   return (
-    <Fragment key={application.id}>
+    <>
       {application.rolesApplied
         .filter(
           (r) =>
@@ -93,7 +93,7 @@ function StatusRows({ application }: { application: ApplicationResponse }) {
             role={role}
           />
         ))}
-    </Fragment>
+    </>
   );
 }
 
@@ -271,7 +271,10 @@ function StatusPage() {
                 </thead>
                 <tbody>
                   {activeList.map((application) => (
-                    <StatusRows application={application} />
+                    <StatusRows
+                      key={application.id}
+                      application={application}
+                    />
                   ))}
                 </tbody>
               </table>
