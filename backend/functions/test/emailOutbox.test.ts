@@ -8,6 +8,7 @@ import {
 import { processOutbox } from "@backend/src/services/email";
 import { enqueueOutboxEmails } from "@backend/src/services/emailOutbox";
 import { appCollection } from "@backend/src/utils/firestore";
+import admin from "firebase-admin";
 import { Timestamp } from "firebase-admin/firestore";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -27,16 +28,21 @@ const outboxDocs = async () => (await outbox().get()).docs.map((d) => d.data());
 // Fast enough that tests don't wait on the real 7/sec pacing.
 const FAST = { sendsPerSec: 1000 };
 
-function queue(...to: string[]) {
-  return enqueueOutboxEmails(
-    to.map((addr) => ({
-      id: addr,
-      to: addr,
+// Creates a user per address and queues an email to each, keyed by address.
+async function queue(to: string[], { emailVerified = true } = {}) {
+  const users = await Promise.all(
+    to.map((email) => createUser({ email, emailVerified })),
+  );
+  await enqueueOutboxEmails(
+    users.map((user) => ({
+      id: user.email,
+      toUserId: user.uid,
       subject: "s",
       html: "h",
       text: "t",
     })),
   );
+  return users;
 }
 
 beforeEach(resetEmulators);
@@ -78,8 +84,8 @@ describe("setDecisionsReleased", () => {
       api.forms.setDecisionsReleased({ id: form.id, released: true }),
     ).resolves.toEqual({ emailsQueued: 2 });
     const queued = await outboxDocs();
-    expect(queued.map((e) => e.to).sort()).toEqual(
-      [multiRole.email, single.email].sort(),
+    expect(queued.map((e) => e.toUserId).sort()).toEqual(
+      [multiRole.uid, single.uid].sort(),
     );
     expect(queued.every((e) => e.status === "pending")).toBe(true);
 
@@ -117,7 +123,7 @@ describe("setDecisionsReleased", () => {
 describe("processOutbox", () => {
   it("sends due emails and deletes them from the outbox", async () => {
     const bedrock = mockBedrock();
-    await queue("a@x.org", "b@x.org");
+    await queue(["a@x.org", "b@x.org"]);
 
     await expect(processOutbox(FAST)).resolves.toEqual({
       sent: 2,
@@ -136,7 +142,7 @@ describe("processOutbox", () => {
   it("sends each email once, without in-request retries", async () => {
     const bedrock = mockBedrock();
     bedrock.respondWith(failed(503), sent);
-    await queue("a@x.org");
+    await queue(["a@x.org"]);
 
     await expect(processOutbox(FAST)).resolves.toMatchObject({ failed: 1 });
     expect(bedrock.adapter).toHaveBeenCalledTimes(1);
@@ -147,7 +153,7 @@ describe("processOutbox", () => {
     bedrock.respondTo((req) =>
       req.to[0] === "bad@x.org" ? failed(500) : sent,
     );
-    await queue("ok@x.org", "bad@x.org");
+    await queue(["ok@x.org", "bad@x.org"]);
 
     await expect(processOutbox(FAST)).resolves.toMatchObject({
       sent: 1,
@@ -167,7 +173,7 @@ describe("processOutbox", () => {
 
   it("gives up after 10 attempts", async () => {
     mockBedrock().respondWith(failed(422));
-    await queue("bad@x.org");
+    await queue(["bad@x.org"]);
 
     for (let i = 0; i < 10; i++) await processOutbox(FAST);
     expect((await outbox().doc("bad@x.org").get()).data()).toMatchObject({
@@ -180,7 +186,7 @@ describe("processOutbox", () => {
   it("stops on a 429 and defers the rest until Retry-After", async () => {
     const bedrock = mockBedrock();
     bedrock.respondWith(sent, failed(429, { "retry-after": "30" }));
-    await queue("a@x.org", "b@x.org", "c@x.org", "d@x.org");
+    await queue(["a@x.org", "b@x.org", "c@x.org", "d@x.org"]);
 
     // Slow enough that the 429 lands before the later sends start.
     const result = await processOutbox({ sendsPerSec: 20 });
@@ -197,7 +203,7 @@ describe("processOutbox", () => {
 
   it("paces sends to the configured rate", async () => {
     const bedrock = mockBedrock();
-    await queue("a@x.org", "b@x.org", "c@x.org", "d@x.org", "e@x.org");
+    await queue(["a@x.org", "b@x.org", "c@x.org", "d@x.org", "e@x.org"]);
     const starts: number[] = [];
     bedrock.respondTo(() => {
       starts.push(Date.now());
@@ -213,7 +219,7 @@ describe("processOutbox", () => {
 
   it("skips emails that aren't due yet", async () => {
     const bedrock = mockBedrock();
-    await queue("later@x.org");
+    await queue(["later@x.org"]);
     await outbox()
       .doc("later@x.org")
       .update({ nextAttemptAt: Timestamp.fromMillis(Date.now() + 60_000) });
@@ -222,8 +228,32 @@ describe("processOutbox", () => {
     expect(bedrock.adapter).not.toHaveBeenCalled();
   });
 
+  it("counts an unverified recipient as a failed attempt", async () => {
+    const bedrock = mockBedrock();
+    await queue(["unverified@x.org"], { emailVerified: false });
+
+    await expect(processOutbox(FAST)).resolves.toMatchObject({ failed: 1 });
+    expect(bedrock.adapter).not.toHaveBeenCalled();
+    expect((await outbox().doc("unverified@x.org").get()).data()).toMatchObject(
+      { status: "pending", attempts: 1 },
+    );
+  });
+
+  it("counts a deleted recipient as a failed attempt", async () => {
+    const bedrock = mockBedrock();
+    const [user] = await queue(["gone@x.org"]);
+    await admin.auth().deleteUser(user.uid);
+
+    await expect(processOutbox(FAST)).resolves.toMatchObject({ failed: 1 });
+    expect(bedrock.adapter).not.toHaveBeenCalled();
+    expect((await outbox().doc("gone@x.org").get()).data()).toMatchObject({
+      status: "pending",
+      attempts: 1,
+    });
+  });
+
   it("leaves the outbox alone when Bedrock isn't configured", async () => {
-    await queue("a@x.org");
+    await queue(["a@x.org"]);
     await expect(processOutbox(FAST)).resolves.toMatchObject({ sent: 0 });
     expect((await outbox().doc("a@x.org").get()).data()?.status).toBe(
       "pending",

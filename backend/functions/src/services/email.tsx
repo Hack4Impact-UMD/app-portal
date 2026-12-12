@@ -14,6 +14,7 @@ import { render } from "@react-email/components";
 import type { AxiosRequestConfig, AxiosResponse } from "axios";
 import axios, { isAxiosError } from "axios";
 import axiosRetry, { retryAfter } from "axios-retry";
+import admin from "firebase-admin";
 import { Timestamp } from "firebase-admin/firestore";
 import { logger } from "firebase-functions";
 import type { ReactElement } from "react";
@@ -150,7 +151,7 @@ export function sendSubmissionConfirmation(
 }
 
 export type OutboxMessage = {
-  to: string;
+  toUserId: string;
   subject: string;
   element: ReactElement;
   id?: string;
@@ -176,7 +177,7 @@ export function queueDecisionsReleasedEmails(
   return sendToOutbox(
     recipients.map((user) => ({
       id: `decisions-released-${form.id}-${user.id}`.replace(/\//g, "_"),
-      to: user.email,
+      toUserId: user.id,
       subject: `Your Hack4Impact-UMD ${form.semester} application decision is available`,
       element: <DecisionsReleased {...props} firstName={user.firstName} />,
     })),
@@ -209,9 +210,22 @@ export async function processOutbox({
 
   const attempt = async (email: OutboxEmail) => {
     try {
-      const sent = await postEmail(config, email, {
-        "axios-retry": { retries: 0 },
-      });
+      const user = await admin.auth().getUser(email.toUserId);
+      if (!user.email || !user.emailVerified) {
+        throw new Error("outbox: not verified or no email");
+      }
+      const sent = await postEmail(
+        config,
+        {
+          to: user.email,
+          subject: email.subject,
+          html: email.html,
+          text: email.text,
+        },
+        {
+          "axios-retry": { retries: 0 },
+        },
+      );
       logger.info(`Outbox email ${email.id} sent as ${sent.id}`);
       await deleteOutboxEmail(email.id);
       result.sent++;

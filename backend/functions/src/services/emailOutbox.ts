@@ -11,7 +11,7 @@ const outbox = () => appCollection(FirestoreCollection.EmailOutbox);
 
 export type NewOutboxEmail = Pick<
   OutboxEmail,
-  "to" | "subject" | "html" | "text"
+  "toUserId" | "subject" | "html" | "text"
 > & {
   id?: string;
 };

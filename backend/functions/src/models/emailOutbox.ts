@@ -5,15 +5,13 @@ type OutboxEmailStatus = "pending" | "failed";
 
 export type OutboxEmail = {
   id: string;
-  to: string;
+  toUserId: string;
   subject: string;
   html: string;
   text: string;
   status: OutboxEmailStatus;
   attempts: number;
   createdAt: Timestamp;
-  // When a pending email may next be claimed. Claiming pushes this forward as
-  // a lease, so a crashed run's emails become claimable again on their own.
   nextAttemptAt: Timestamp;
   lastError?: string;
 };
