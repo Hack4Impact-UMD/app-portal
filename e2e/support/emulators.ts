@@ -120,8 +120,11 @@ export async function setDecisionsReleased(released: boolean) {
 
 export async function seedSubmittedApplication(
   userId: string,
-  status: ReviewStatus,
+  status: ReviewStatus | Partial<Record<ApplicantRole, ReviewStatus>>,
 ) {
+  const statuses =
+    typeof status === "string" ? { [ApplicantRole.Engineer]: status } : status;
+  const roles = Object.keys(statuses) as ApplicantRole[];
   const responseId = randomUUID();
   await db
     .collection(FirestoreCollection.ApplicationResponses)
@@ -130,7 +133,7 @@ export async function seedSubmittedApplication(
       id: responseId,
       userId,
       applicationFormId: FORM_ID,
-      rolesApplied: [ApplicantRole.Engineer],
+      rolesApplied: roles,
       status: ApplicationStatus.Submitted,
       dateSubmitted: Timestamp.now(),
       sectionResponses: [
@@ -142,7 +145,7 @@ export async function seedSubmittedApplication(
               questionId: "roles-q",
               questionType: QuestionType.RoleSelect,
               applicationFormId: FORM_ID,
-              response: [ApplicantRole.Engineer],
+              response: roles,
             },
           ],
         },
@@ -165,19 +168,25 @@ export async function seedSubmittedApplication(
     .doc(userId)
     .update({ activeApplications: [FORM_ID] });
 
-  const statusId = randomUUID();
-  await db
-    .collection(FirestoreCollection.ApplicationStatus)
-    .doc(statusId)
-    .set({
-      id: statusId,
-      formId: FORM_ID,
-      responseId,
-      role: ApplicantRole.Engineer,
-      status,
-      isQualified: status !== ReviewStatus.UnderReview,
-    });
-  return { responseId, statusId };
+  const statusIds = await Promise.all(
+    roles.map(async (role) => {
+      const statusId = randomUUID();
+      const roleStatus = statuses[role]!;
+      await db
+        .collection(FirestoreCollection.ApplicationStatus)
+        .doc(statusId)
+        .set({
+          id: statusId,
+          formId: FORM_ID,
+          responseId,
+          role,
+          status: roleStatus,
+          isQualified: roleStatus !== ReviewStatus.UnderReview,
+        });
+      return statusId;
+    }),
+  );
+  return { responseId, statusIds };
 }
 
 export async function getResponsesFor(userId: string) {

@@ -47,6 +47,12 @@ export async function getStatusForResponseRole(
   ).docs[0]?.data();
 }
 
+export async function getStatusForResponse(responseId: string) {
+  return (
+    await statuses().where("responseId", "==", responseId).get()
+  ).docs.map((d) => d.data());
+}
+
 export function createStatus(
   status: InternalApplicationStatus,
   tx: Transaction,

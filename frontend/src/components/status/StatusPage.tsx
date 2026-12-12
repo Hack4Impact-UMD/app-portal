@@ -4,6 +4,7 @@ import { Fragment, useMemo, useState } from "react";
 
 import { trpc } from "@/config/trpc";
 import { useApplicationResponsesAndSemesters } from "@/hooks/useApplicationResponseAndSemesters.ts";
+import { useMyAcceptedRoles } from "@/hooks/useApplicationStatus.ts";
 import { useAuth } from "@/hooks/useAuth.ts";
 import type { ApplicationResponse } from "@/types/types.ts";
 
@@ -90,6 +91,10 @@ function StatusPage() {
   const inactiveApplications = useMemo(
     () => applications?.filter((app) => !app.active) ?? [],
     [applications],
+  );
+
+  const { data: acceptedRoles = [] } = useMyAcceptedRoles(
+    activeApplications[0]?.id,
   );
 
   const activeList =
@@ -249,13 +254,19 @@ function StatusPage() {
                 <tbody>
                   {activeList.map((application) => (
                     <Fragment key={application.id}>
-                      {application.rolesApplied.map((role) => (
-                        <ApplicationResponseRow
-                          key={application.id + role}
-                          response={application}
-                          role={role}
-                        />
-                      ))}
+                      {application.rolesApplied
+                        .filter(
+                          (r) =>
+                            acceptedRoles?.length === 0 ||
+                            acceptedRoles?.includes(r),
+                        )
+                        .map((role) => (
+                          <ApplicationResponseRow
+                            key={application.id + role}
+                            response={application}
+                            role={role}
+                          />
+                        ))}
                     </Fragment>
                   ))}
                 </tbody>

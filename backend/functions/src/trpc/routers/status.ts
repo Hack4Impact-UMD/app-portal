@@ -16,6 +16,7 @@ import {
   denyStatuses,
   getStatus,
   getStatusesByIds,
+  getStatusForResponse,
   getStatusForResponseRole,
   listStatusesForForm,
   updateStatus,
@@ -132,6 +133,32 @@ export const statusRouter = router({
         role: data.role,
         released: false,
       };
+    }),
+
+  getAcceptedRoles: roleProcedure([PermissionRole.Applicant])
+    .input(z.object({ responseId: z.string() }))
+    .query(async ({ input: { responseId }, ctx }) => {
+      const response = await getResponse(responseId);
+      if (!response)
+        throw new TRPCError({
+          message: "Response not found",
+          code: "NOT_FOUND",
+        });
+
+      if (response.userId !== ctx.token.uid) {
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "You cannot view decisions for another person",
+        });
+      }
+
+      const form = await getForm(response?.applicationFormId);
+      if (!form?.decisionsReleased) return [];
+
+      const status = await getStatusForResponse(response.id);
+      return status
+        .filter((d) => d.status === ReviewStatus.Accepted)
+        .map((d) => d.role);
     }),
 
   confirmDecision: roleProcedure([PermissionRole.Applicant])
