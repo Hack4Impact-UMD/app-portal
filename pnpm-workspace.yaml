@@ -19,3 +19,7 @@ overrides:
   '@tailwindcss/typography>postcss-selector-parser': ^6.1.5
   'ansi-to-react>linkify-it': ^5.0.2
   '@firebase/firestore>@grpc/grpc-js': ^1.14.5
+  'tar@<8.0.2': ^8.1.7
+  '@opentelemetry/core@<2.8.0': ^2.8.0
+  'glob@>=10 <14.0.6': ^14.0.9
+  'minimatch@>=9 <11.0.8': ^11.0.12
