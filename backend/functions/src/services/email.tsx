@@ -74,7 +74,7 @@ async function sendEmail(to: string, subject: string, element: ReactElement) {
       subject,
       to,
       html,
-      text
+      text,
     });
     return null;
   }

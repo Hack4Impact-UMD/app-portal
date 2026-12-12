@@ -124,7 +124,7 @@ function emptyResponse(userId: string, form: ApplicationForm) {
         applicationFormId: form.id,
         response:
           question.questionType === QuestionType.MultipleSelect ||
-            question.questionType === QuestionType.RoleSelect
+          question.questionType === QuestionType.RoleSelect
             ? []
             : "",
       })),
