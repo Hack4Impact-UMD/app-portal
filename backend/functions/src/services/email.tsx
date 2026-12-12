@@ -69,18 +69,14 @@ async function sendEmail(to: string, subject: string, element: ReactElement) {
     render(element, { plainText: true }),
   ]);
 
-  if (process.env.FUNCTIONS_EMULATOR) {
+  if (!apiKey || !from) {
+    logger.warn("BEDROCK_API_KEY or EMAIL_FROM is not set; skipping email");
     logger.log("Confirmation email", {
       subject,
       to,
       html,
       text,
     });
-    return null;
-  }
-
-  if (!apiKey || !from) {
-    logger.warn("BEDROCK_API_KEY or EMAIL_FROM is not set; skipping email");
     return null;
   }
 
