@@ -1,7 +1,10 @@
 import { PermissionRole } from "@app-portal/shared/constants";
 import type { ApplicantRole } from "@app-portal/shared/constants";
 import type { ApplicationInterviewData } from "@app-portal/shared/types";
-import { isInternalApplicant } from "@app-portal/shared/utils";
+import {
+  displayApplicantRoleName,
+  isInternalApplicant,
+} from "@app-portal/shared/utils";
 import { CheckIcon, CircleAlertIcon, UserCheckIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -53,7 +56,6 @@ import {
 import { useInterviewRubricsForFormRole } from "@/hooks/useInterviewRubrics";
 import { useUser } from "@/hooks/useUsers";
 import type { ApplicationForm } from "@/types/types";
-import { displayApplicantRoleName } from "@/utils/display";
 import { calculateInterviewScore } from "@/utils/scores";
 
 type UserHeaderProps = {

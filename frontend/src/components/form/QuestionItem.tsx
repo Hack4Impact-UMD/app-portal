@@ -3,14 +3,13 @@ import type {
   ApplicationQuestion,
   OptionQuestion,
 } from "@app-portal/shared/types";
-import React, { memo, useCallback } from "react";
-
 import {
-  applicantRoleColor,
-  applicantRoleDarkColor,
   displayApplicantRoleName,
   displayApplicantRoleNameNoEmoji,
-} from "@/utils/display";
+} from "@app-portal/shared/utils";
+import React, { memo, useCallback } from "react";
+
+import { applicantRoleColor, applicantRoleDarkColor } from "@/utils/display";
 
 import AssessmentSubmit from "./AssessmentSubmit";
 import ChoiceGroup from "./ChoiceGroup";

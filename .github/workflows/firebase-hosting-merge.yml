@@ -13,6 +13,11 @@ env:
   PROFESSOR_SERVICE_URL: ${{ secrets.PROFESSOR_SERVICE_URL }}
   QUEUE_SERVICE_ACCOUNT_EMAIL: ${{ secrets.QUEUE_SERVICE_ACCOUNT_EMAIL }}
   GITHUB_TOKEN: ${{ secrets.GH_INVITATIONS_TOKEN }}
+  BEDROCK_API_KEY: ${{ secrets.BEDROCK_API_KEY }}
+  EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+  # Optional; empty falls back to the defaults in services/email.tsx.
+  BEDROCK_API_URL: ${{ vars.BEDROCK_API_URL }}
+  BEDROCK_MAIL_MODE: ${{ vars.BEDROCK_MAIL_MODE }}
 jobs:
   deploy_firebase:
     name: Deploy to Firebase Project
@@ -60,6 +65,10 @@ jobs:
           PROFESSOR_SERVICE_URL=${PROFESSOR_SERVICE_URL}
           QUEUE_SERVICE_ACCOUNT_EMAIL=${QUEUE_SERVICE_ACCOUNT_EMAIL}
           GITHUB_TOKEN=${GITHUB_TOKEN}
+          BEDROCK_API_KEY=${BEDROCK_API_KEY}
+          EMAIL_FROM=${EMAIL_FROM}
+          BEDROCK_API_URL=${BEDROCK_API_URL}
+          BEDROCK_MAIL_MODE=${BEDROCK_MAIL_MODE}
           EOF
 
       - name: Deploy to Firebase

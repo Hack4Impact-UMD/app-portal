@@ -1,5 +1,8 @@
-import type { ApplicantRole } from "../constants/index.js";
-import { ApplicationStatus, ReviewStatus } from "../constants/index.js";
+import {
+  ApplicantRole,
+  ApplicationStatus,
+  ReviewStatus,
+} from "../constants/index.js";
 import type {
   ApplicationFormBase,
   ApplicationInterviewData,
@@ -234,4 +237,36 @@ export function isDecided(status: ReviewStatus) {
 // Checks the field, not the role, since role changes leave it behind.
 export function isInternalApplicant(user: object): boolean {
   return "isInternal" in user && user.isInternal === true;
+}
+
+const APPLICANT_ROLE_NAMES: Record<
+  ApplicantRole,
+  { name: string; emoji: string }
+> = {
+  [ApplicantRole.Bootcamp]: { name: "Bootcamp", emoji: "🥾" },
+  [ApplicantRole.TechLead]: { name: "Tech Lead", emoji: "🤖" },
+  [ApplicantRole.Product]: { name: "Product Manager", emoji: "🤝" },
+  [ApplicantRole.SocialMedia]: { name: "Social Media Manager", emoji: "📱" },
+  [ApplicantRole.OutreachCoord]: { name: "Outreach Coordinator", emoji: "📢" },
+  [ApplicantRole.Engineer]: { name: "Engineer", emoji: "⚙️" },
+  [ApplicantRole.Designer]: { name: "Designer", emoji: "🎨" },
+};
+
+// Legacy roles stored in prod (e.g. "sourcing") fall back to the raw value.
+export function displayApplicantRoleNameNoEmoji(role: ApplicantRole) {
+  return APPLICANT_ROLE_NAMES[role]?.name ?? role;
+}
+
+export function displayApplicantRoleName(
+  role: ApplicantRole,
+  maxLength?: number,
+) {
+  const entry = APPLICANT_ROLE_NAMES[role];
+  const name = entry ? `${entry.emoji} ${entry.name}` : role;
+
+  // end with ... to fix styling when names are too long
+  if (maxLength && name.length > maxLength) {
+    return name.slice(0, maxLength - 3) + "...";
+  }
+  return name;
 }

@@ -1,4 +1,5 @@
 import { ApplicantRole } from "@app-portal/shared/constants";
+import { displayApplicantRoleNameNoEmoji } from "@app-portal/shared/utils";
 import { useMemo, useState } from "react";
 
 import {
@@ -12,7 +13,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useAuth } from "@/hooks/useAuth";
-import { displayApplicantRoleNameNoEmoji } from "@/utils/display";
 
 type ReviewerRoleSelectDialogProps = {
   open: boolean;

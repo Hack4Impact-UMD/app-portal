@@ -1,11 +1,8 @@
 import type { ApplicantRole } from "@app-portal/shared/constants";
+import { displayApplicantRoleName } from "@app-portal/shared/utils";
 import { twMerge } from "tailwind-merge";
 
-import {
-  applicantRoleColor,
-  applicantRoleDarkColor,
-  displayApplicantRoleName,
-} from "@/utils/display";
+import { applicantRoleColor, applicantRoleDarkColor } from "@/utils/display";
 
 type ApplicantRolePillProps = {
   role: ApplicantRole;

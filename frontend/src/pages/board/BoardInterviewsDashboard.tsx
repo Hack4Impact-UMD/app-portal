@@ -1,4 +1,5 @@
 import { ApplicantRole } from "@app-portal/shared/constants";
+import { displayApplicantRoleName } from "@app-portal/shared/utils";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 
@@ -9,11 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import useSearch from "@/hooks/useSearch";
 import type { BoardUserProfile } from "@/types/types";
-import {
-  applicantRoleColor,
-  applicantRoleDarkColor,
-  displayApplicantRoleName,
-} from "@/utils/display";
+import { applicantRoleColor, applicantRoleDarkColor } from "@/utils/display";
 
 export default function BoardInterviewsDashboard() {
   const { user } = useAuth();
