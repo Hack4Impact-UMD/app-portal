@@ -1,7 +1,10 @@
 import { PermissionRole } from "@app-portal/shared/constants";
 import type { ApplicantRole } from "@app-portal/shared/constants";
 import type { ApplicationReviewData } from "@app-portal/shared/types";
-import { isInternalApplicant } from "@app-portal/shared/utils";
+import {
+  displayApplicantRoleNameNoEmoji,
+  isInternalApplicant,
+} from "@app-portal/shared/utils";
 import { CheckIcon, CircleAlertIcon, UserCheckIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -50,7 +53,6 @@ import { useReviewData, useUpdateReviewData } from "@/hooks/useReviewData";
 import { useRubricsForFormRole } from "@/hooks/useRubrics";
 import { useUser } from "@/hooks/useUsers";
 import type { ApplicationForm } from "@/types/types";
-import { displayApplicantRoleNameNoEmoji } from "@/utils/display";
 import { calculateReviewScore } from "@/utils/scores";
 
 type UserHeaderProps = {

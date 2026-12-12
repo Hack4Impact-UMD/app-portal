@@ -1,10 +1,10 @@
 import { ApplicantRole } from "@app-portal/shared/constants";
+import { displayApplicantRoleName } from "@app-portal/shared/utils";
 import { mkConfig, generateCsv, download } from "export-to-csv";
 import { Download } from "lucide-react";
 import { useCallback, useState } from "react";
 
 import type { CsvRow } from "@/types/types";
-import { displayApplicantRoleName } from "@/utils/display";
 
 import { throwErrorToast } from "./toasts/ErrorToast";
 import { Button } from "./ui/button";

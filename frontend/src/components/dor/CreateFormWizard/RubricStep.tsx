@@ -1,6 +1,9 @@
 import type { RoleReviewRubric } from "@app-portal/shared/types";
 import type { RubricValidationWarnings } from "@app-portal/shared/utils";
-import { validateRubricScoreKeys } from "@app-portal/shared/utils";
+import {
+  displayApplicantRoleNameNoEmoji,
+  validateRubricScoreKeys,
+} from "@app-portal/shared/utils";
 import { AlertTriangleIcon, CheckCircle2Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -19,7 +22,6 @@ import {
   useDuplicateRubricsFromForm,
   useRubricsForForm,
 } from "@/hooks/useRubrics";
-import { displayApplicantRoleNameNoEmoji } from "@/utils/display";
 
 type Mode = "copy" | "empty";
 

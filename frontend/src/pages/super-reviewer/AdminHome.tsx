@@ -1,4 +1,5 @@
 import { PermissionRole } from "@app-portal/shared/constants";
+import { displayApplicantRoleNameNoEmoji } from "@app-portal/shared/utils";
 import {
   BanIcon,
   CalendarClockIcon,
@@ -45,11 +46,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useUsers } from "@/hooks/useUsers";
 import { cn } from "@/lib/utils";
 import type { ApplicationForm } from "@/types/types";
-import {
-  displayApplicantRoleNameNoEmoji,
-  displayRelativeTime,
-  displayUserRoleName,
-} from "@/utils/display";
+import { displayRelativeTime, displayUserRoleName } from "@/utils/display";
 import { isPrivateForm } from "@/utils/form";
 
 type FormAction = "duplicate" | "dueDate" | "invite";

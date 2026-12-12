@@ -1,4 +1,5 @@
 import { ApplicantRole } from "@app-portal/shared/constants";
+import { displayApplicantRoleName } from "@app-portal/shared/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -22,7 +23,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { trpc } from "@/config/trpc";
 import { useActiveForm } from "@/hooks/useApplicationForm";
 import { createInternalApplicant } from "@/services/userService";
-import { displayApplicantRoleName } from "@/utils/display";
 import { generateSectionResponses } from "@/utils/dummy-response";
 
 export default function CreateInternalApplicantDialog() {

@@ -1,4 +1,5 @@
 import { ApplicantRole } from "@app-portal/shared/constants";
+import { displayApplicantRoleName } from "@app-portal/shared/utils";
 import { useState } from "react";
 
 import ApplicantRolePill from "@/components/role-pill/RolePill";
@@ -18,11 +19,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useBoardRoles } from "@/hooks/useBoardMembers";
-import {
-  applicantRoleColor,
-  applicantRoleDarkColor,
-  displayApplicantRoleName,
-} from "@/utils/display";
+import { applicantRoleColor, applicantRoleDarkColor } from "@/utils/display";
 
 type BoardRoleSelectProps = {
   onAdd: (role: ApplicantRole, boardId: string) => void;

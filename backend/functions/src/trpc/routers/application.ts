@@ -20,6 +20,7 @@ import {
 import type { ApplicationForm } from "@backend/src/models/appForm";
 import type { ApplicationResponse } from "@backend/src/models/appResponse";
 import { runTransaction } from "@backend/src/services/db";
+import { sendSubmissionConfirmation } from "@backend/src/services/email";
 import {
   createForm,
   getForm,
@@ -246,9 +247,10 @@ export const applicationRouter = router({
   submit: authedProcedure
     .input(ApplicationResponseSubmitRequestSchema)
     .mutation(async ({ input: applicationResponse, ctx }) => {
+      const user = await ctx.getUser();
       await assertCanRespondToForm(
         ctx.token.uid,
-        await ctx.getUser(),
+        user,
         applicationResponse.id,
         applicationResponse.applicationFormId,
       );
@@ -257,7 +259,7 @@ export const applicationRouter = router({
 
       // Read-check-write in a transaction so two concurrent submits (or a
       // save racing a submit) can't both pass the in-progress check.
-      const newApp = await runTransaction(async (tx) => {
+      const { submitted: newApp, form } = await runTransaction(async (tx) => {
         // check that the correct user is updating the application
         const existing = await getResponse(applicationResponse.id, tx);
         if (!existing) {
@@ -346,11 +348,27 @@ export const applicationRouter = router({
           createStatus(status, tx);
         }
 
-        return submitted;
+        return { submitted, form };
       });
 
       logger.info("Successfully submitted form!");
       logger.info(newApp);
+
+      if (user && ctx.token.email_verified) {
+        try {
+          await sendSubmissionConfirmation(user.email, {
+            firstName: user.firstName,
+            semester: form.semester,
+            roles: newApp.rolesApplied,
+            submittedAt: newApp.dateSubmitted.toDate(),
+          });
+        } catch (err) {
+          logger.error(
+            `Failed to send submission confirmation for response ${newApp.id}`,
+            err,
+          );
+        }
+      }
 
       return { status: "success" as const, application: newApp };
     }),
