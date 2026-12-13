@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import Spinner from "@/components/Spinner";
 import SplitLayout, { topRightLinkClass } from "@/components/SplitLayout";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -35,9 +36,13 @@ export default function LandingPage() {
         </p>
 
         <div className="mt-10 flex min-h-10 flex-col gap-3 sm:flex-row">
-          {isLoading ? null : user ? (
+          {isLoading ? (
+            <div className="w-full flex items-center justify-center">
+              <Spinner />
+            </div>
+          ) : user ? (
             <>
-              <Button asChild size="lg" className="sm:min-w-[200px]">
+              <Button asChild size="lg" className="sm:min-w-50">
                 <Link to="/login">
                   Enter {displayUserRoleName(user.role)} Home
                 </Link>
@@ -46,7 +51,7 @@ export default function LandingPage() {
                 type="button"
                 size="lg"
                 variant="outline"
-                className="sm:min-w-[200px]"
+                className="sm:min-w-50"
                 onClick={logout}
               >
                 Log out
@@ -54,14 +59,14 @@ export default function LandingPage() {
             </>
           ) : (
             <>
-              <Button asChild size="lg" className="sm:min-w-[200px]">
+              <Button asChild size="lg" className="sm:min-w-50">
                 <Link to="/signup">Start your application</Link>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="sm:min-w-[200px]"
+                className="sm:min-w-50"
               >
                 <Link to="/login">Log in</Link>
               </Button>
