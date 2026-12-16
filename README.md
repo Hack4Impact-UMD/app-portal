@@ -5,7 +5,7 @@
 
 ---
 
-This repository contains the source code for the Hack4Impact-UMD Application Portal. The portal includes allows applicants to submit and view the status of their applications, and includes features to make reviewing applications more efficient for club members.
+This repository contains the source code for the Hack4Impact-UMD Application Portal. The portal allows applicants to submit and view the status of their applications, and includes features to make reviewing applications more efficient for club members.
 
 In addition, the project is integrated with [Professor](https://github.com/Hack4Impact-UMD/professor), our autograder service for technical assessments.
 
