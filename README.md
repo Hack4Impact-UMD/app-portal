@@ -1,12 +1,22 @@
-<p align="center"><img src="frontend/public/h4i-logo.png" alt="Hack4Impact Logo" width="200"/></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+  <img src="assets/banner-light.svg" alt="Hack4Impact-UMD | Application Portal" width="560">
+</picture>
 
-# 📝 Hack4Impact-UMD Application Portal
+---
 
-This repository contains the source code for the Hack4Impact-UMD Application Portal. The interface includes features for applicants to submit and view the status of their applications, and features to make reviewing applications more efficient for club members.
+This repository contains the source code for the Hack4Impact-UMD Application Portal. The portal includes allows applicants to submit and view the status of their applications, and includes features to make reviewing applications more efficient for club members.
 
-In addition, the project is integrated with [Professor](https://github.com/Hack4Impact-UMD/professor), our autograder service.
+In addition, the project is integrated with [Professor](https://github.com/Hack4Impact-UMD/professor), our autograder service for technical assessments.
 
-## ✨ Features
+
+## Why does this exist?
+
+Our recruitment process used to rely completely on Google Forms. With increasing numbers of applicants, manually reviewing form responses became unsustainable. Reviewers often had to juggle several Google Sheets with scattered application and review data while switching between numerous tabs to score an application.
+
+The application portal addresses this problem by creating a streamlined and tailored interface for processing applications through the full recruitment cycle. It gives full visibility and control over applications, review/interview notes and scores, and application status. Applicants receive a straightforward application form with access to their application status at any time. 
+
+## Features
 
 - **Role-specific workflows** for applicants, reviewers, board members, and admins.
 - **Dynamic application forms** support role-specific sections, markdown, file uploads, autosave, and validation.
@@ -18,7 +28,7 @@ In addition, the project is integrated with [Professor](https://github.com/Hack4
 - **CSV exports** download and organize applicant and review data.
 - **Autograder integration** publishes and tracks grading jobs for engineering applicants.
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - **Language:** [TypeScript](https://www.typescriptlang.org/)
 - **Package Manager**: [pnpm](https://pnpm.io/)
@@ -41,7 +51,7 @@ In addition, the project is integrated with [Professor](https://github.com/Hack4
 - **Schema Validation:** [Zod](https://zod.dev/)
 - **Task Queue:** [Cloud Tasks](https://cloud.google.com/tasks)
 
-## 🚀 Building and Running Locally
+## Building and Running Locally
 
 1.  From the `app-portal` directory, install all dependencies with:
     ```bash
@@ -52,22 +62,18 @@ In addition, the project is integrated with [Professor](https://github.com/Hack4
     ```bash
     pnpm build
     ```
-3.  Run the frontend server:
+3.  Start the frontend and Firebase emulators together:
     ```bash
-    pnpm --filter frontend dev
+    pnpm dev
     ```
-
-4.  Run the backend server:
-    ```bash
-    pnpm --filter functions serve
-    ```
+    The frontend runs at http://localhost:5173 and the emulator UI at http://localhost:4000. Cloud functions are rebuilt and hot-reloaded on change.
 
 In addition:
 - Set up `.env` files with the templates available at `frontend/.env.example` and `backend/functions/.env.example`.
 - Set up backend emulators with the [Firebase Emulator Setup Guide](./backend/README.md).
 - Set up pre-commit hooks with `pip install pre-commit` and `pre-commit install`
 
-## 🖼️ Screenshots
+## Screenshots
 
 ### Applicant form
 
@@ -93,7 +99,7 @@ In addition:
 
 ![Autograder run results](assets/autograder.png)
 
-## 📞 Team Contacts
+## Team Contacts
 
 | Name | Role | Contact | Email |
 |------|------|---------|-------|
