@@ -381,6 +381,7 @@ function FormRow({
 }) {
   const dueDate = form.dueDate.toDate();
   const isPastDue = dueDate.getTime() < Date.now();
+  const isAccepting = form.isActive && !isPastDue;
   const isPrivate = isPrivateForm(form);
   const invited = form.invitedUsers ?? [];
   const disabledRoles = form.disabledRoles ?? [];
@@ -389,7 +390,7 @@ function FormRow({
     <li
       className={cn(
         "flex flex-col sm:flex-row rounded-md border bg-white transition-colors hover:bg-gray",
-        form.isActive ? "border-blue/40" : "border-gray-200",
+        isAccepting ? "border-blue/40" : "border-gray-200",
       )}
     >
       <Link
@@ -401,9 +402,13 @@ function FormRow({
             <span className="text-base font-semibold text-black">
               {form.semester}
             </span>
-            {form.isActive ? (
+            {isAccepting ? (
               <span className="text-xs font-medium text-darkblue bg-lightblue rounded-full px-2 py-0.5">
                 Accepting applications
+              </span>
+            ) : form.isActive ? (
+              <span className="text-xs font-medium text-darkgray bg-lightgray rounded-full px-2 py-0.5">
+                Past due
               </span>
             ) : (
               <span className="text-xs font-medium text-darkgray bg-lightgray rounded-full px-2 py-0.5">
