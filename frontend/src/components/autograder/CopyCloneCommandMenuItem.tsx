@@ -1,7 +1,5 @@
-import { ClipboardIcon } from "lucide-react";
 import { useState } from "react";
 
-import Spinner from "@/components/Spinner";
 import { throwErrorToast } from "@/components/toasts/ErrorToast";
 import { throwSuccessToast } from "@/components/toasts/SuccessToast";
 import { throwWarningToast } from "@/components/toasts/WarningToast";
@@ -54,7 +52,6 @@ export function CopyCloneCommandMenuItem({
       onClick={handleCopy}
       disabled={isCopying}
     >
-      {isCopying ? <Spinner className="size-4" /> : <ClipboardIcon />}
       {isCopying ? "Copying..." : "Copy Clone Command"}
     </DropdownMenuItem>
   );
