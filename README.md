@@ -103,5 +103,5 @@ In addition:
 
 | Name | Role | Contact | Email |
 |------|------|---------|-------|
-| **Ramy Kaddouri** | Tech Lead | [Slack](https://hack4impact.slack.com/) | [TODO](mailto:lanceu0128@gmail.com) |
+| **Ramy Kaddouri** | Tech Lead | [Slack](https://hack4impact.slack.com/) | see Slack profile for contact info |
 | **Lance Uymatiao** | Tech Lead | [Slack](https://hack4impact.slack.com/) | [lanceu0128@gmail.com](mailto:lanceu0128@gmail.com) |
