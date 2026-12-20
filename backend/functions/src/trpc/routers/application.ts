@@ -20,6 +20,7 @@ import {
 import type { ApplicationForm } from "@backend/src/models/appForm";
 import type { ApplicationResponse } from "@backend/src/models/appResponse";
 import { runTransaction } from "@backend/src/services/db";
+import { responseHasConfirmation } from "@backend/src/services/decisions";
 import { sendSubmissionConfirmation } from "@backend/src/services/email";
 import {
   createForm,
@@ -36,6 +37,7 @@ import {
   getResponses,
   listResponsesForForm,
   listResponsesForUser,
+  reopenResponse,
   setResponse,
   updateResponse,
 } from "@backend/src/services/responses";
@@ -436,23 +438,47 @@ export const applicationRouter = router({
       return newAppResponse;
     }),
 
+  reopen: roleProcedure([PermissionRole.SuperReviewer])
+    .input(z.object({ applicationResponseId: z.string().min(1) }))
+    .mutation(async ({ input: { applicationResponseId: id } }) => {
+      await runTransaction(async (tx) => {
+        const response = await getResponse(id, tx);
+        if (!response) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Response not found",
+          });
+        }
+
+        if (response.status === ApplicationStatus.InProgress) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Response is already in-progress",
+          });
+        }
+
+        if (await responseHasConfirmation(id, tx)) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Applicant has already confirmed a decision",
+          });
+        }
+
+        await reopenResponse(id, tx);
+      });
+
+      logger.info(`Reopened response ${id}`);
+      return { status: "success" as const };
+    }),
+
   createForm: roleProcedure([PermissionRole.SuperReviewer])
     .input(
       z.object({
         form: FormInputSchema,
-        // This endpoint doubles as the form builder's save, so it upserts by
-        // default. Callers creating a brand new form pass createOnly=true to
-        // get an atomic "fail if this ID is taken" instead, which avoids the
-        // race in checking for a duplicate ID client-side before posting.
         createOnly: z.boolean().default(false),
       }),
     )
     .mutation(async ({ input: { form: formData, createOnly } }) => {
-      // The ID becomes a Firestore document ID, so a value containing "/"
-      // would be parsed as extra path segments and write the form somewhere
-      // else entirely. Only enforced when creating: this endpoint is also the
-      // form builder's save, and an existing form whose ID predates this rule
-      // must stay editable.
       if (createOnly && !FORM_ID_PATTERN.test(formData.id ?? "")) {
         logger.warn(`Rejected form ID: ${formData.id}`);
         throw new TRPCError({

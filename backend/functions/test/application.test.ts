@@ -21,8 +21,10 @@ import {
   ROLE_QUESTION,
   ROLE_SECTION,
   sectionResponses,
+  seedAssignment,
   seedForm,
   seedResponse,
+  seedStatus,
 } from "./helpers";
 
 beforeEach(resetEmulators);
@@ -401,5 +403,186 @@ describe("application.createForm", () => {
       }),
       "FORBIDDEN",
     );
+  });
+});
+
+async function seedScoredResponse(applicantId: string, formId: string) {
+  const response = await seedResponse(applicantId, formId, {
+    status: ApplicationStatus.Submitted,
+  });
+  const reviewer = await createUser({ role: PermissionRole.Reviewer });
+  const base = {
+    applicationFormId: formId,
+    applicationResponseId: response.id,
+    applicantId,
+    forRole: ApplicantRole.Engineer,
+    submitted: true,
+  };
+  const reviewData = { ...base, id: `review-${response.id}` };
+  const interviewData = { ...base, id: `interview-${response.id}` };
+  await appCollection(FirestoreCollection.ReviewData)
+    .doc(reviewData.id)
+    .set({
+      ...reviewData,
+      reviewerId: reviewer.uid,
+      applicantScores: { tech: 3 },
+      reviewerNotes: {},
+    });
+  await appCollection(FirestoreCollection.InterviewData)
+    .doc(interviewData.id)
+    .set({
+      ...interviewData,
+      interviewerId: reviewer.uid,
+      interviewScores: { teamwork: 4 },
+      interviewerNotes: {},
+    });
+
+  return {
+    response,
+    docs: [
+      [
+        FirestoreCollection.ReviewAssignments,
+        (await seedAssignment("review", reviewer.uid, response)).id,
+      ],
+      [
+        FirestoreCollection.InterviewAssignments,
+        (await seedAssignment("interview", reviewer.uid, response)).id,
+      ],
+      [FirestoreCollection.ReviewData, reviewData.id],
+      [FirestoreCollection.InterviewData, interviewData.id],
+      [
+        FirestoreCollection.ApplicationStatus,
+        (await seedStatus(response.id, formId, ReviewStatus.UnderReview)).id,
+      ],
+    ] as const,
+  };
+}
+
+async function existing(
+  docs: readonly (readonly [FirestoreCollection, string])[],
+) {
+  const found = await Promise.all(docs.map(([c, id]) => getDoc(c, id)));
+  return found.filter((d) => d !== undefined).length;
+}
+
+describe("application.reopen", () => {
+  it("reopens a response and deletes only its review data", async () => {
+    const form = await seedForm();
+    const applicant = await createUser();
+    const bystander = await createUser();
+    const sr = await createUser({ role: PermissionRole.SuperReviewer });
+    const target = await seedScoredResponse(applicant.uid, form.id);
+    const other = await seedScoredResponse(bystander.uid, form.id);
+
+    await expect(
+      caller(sr.idToken).application.reopen({
+        applicationResponseId: target.response.id,
+      }),
+    ).resolves.toEqual({ status: "success" });
+
+    const reopened = await getDoc(
+      FirestoreCollection.ApplicationResponses,
+      target.response.id,
+    );
+    expect(reopened?.status).toBe(ApplicationStatus.InProgress);
+    expect(reopened?.sectionResponses).toEqual(
+      target.response.sectionResponses,
+    );
+    expect(await existing(target.docs)).toBe(0);
+    expect(await existing(other.docs)).toBe(other.docs.length);
+  });
+
+  it("lets the applicant edit and resubmit afterwards", async () => {
+    const form = await seedForm();
+    const applicant = await createUser();
+    const sr = await createUser({ role: PermissionRole.SuperReviewer });
+    const { response } = await seedScoredResponse(applicant.uid, form.id);
+
+    await caller(sr.idToken).application.reopen({
+      applicationResponseId: response.id,
+    });
+    await caller(applicant.idToken).application.submit(
+      submitRequest(response, { roles: [ApplicantRole.Designer] }),
+    );
+
+    const statuses = (
+      await appCollection(FirestoreCollection.ApplicationStatus)
+        .where("responseId", "==", response.id)
+        .get()
+    ).docs.map((d) => d.data());
+    expect(statuses).toHaveLength(1);
+    expect(statuses[0]).toMatchObject({
+      role: ApplicantRole.Designer,
+      status: ReviewStatus.UnderReview,
+    });
+  });
+
+  it("refuses once the applicant has confirmed a decision", async () => {
+    const form = await seedForm();
+    const applicant = await createUser();
+    const sr = await createUser({ role: PermissionRole.SuperReviewer });
+    const { response, docs } = await seedScoredResponse(applicant.uid, form.id);
+    await appCollection(FirestoreCollection.DecisionStatus)
+      .doc(`${response.id}_${applicant.uid}`)
+      .set({
+        status: "accepted",
+        userId: applicant.uid,
+        formId: form.id,
+        responseId: response.id,
+        internalStatusId: docs[4][1],
+      });
+
+    await expectTRPCError(
+      caller(sr.idToken).application.reopen({
+        applicationResponseId: response.id,
+      }),
+      "BAD_REQUEST",
+      "Applicant has already confirmed a decision",
+    );
+    const saved = await getDoc(
+      FirestoreCollection.ApplicationResponses,
+      response.id,
+    );
+    expect(saved?.status).toBe(ApplicationStatus.Submitted);
+    expect(await existing(docs)).toBe(docs.length);
+  });
+
+  it("rejects responses that are missing or already in progress", async () => {
+    const form = await seedForm();
+    const applicant = await createUser();
+    const sr = await createUser({ role: PermissionRole.SuperReviewer });
+    const draft = await seedResponse(applicant.uid, form.id);
+    const api = caller(sr.idToken).application;
+
+    await expectTRPCError(
+      api.reopen({ applicationResponseId: "missing" }),
+      "NOT_FOUND",
+    );
+    await expectTRPCError(
+      api.reopen({ applicationResponseId: draft.id }),
+      "BAD_REQUEST",
+      "Response is already in-progress",
+    );
+  });
+
+  it("is limited to super reviewers", async () => {
+    const form = await seedForm();
+    const applicant = await createUser();
+    const { response, docs } = await seedScoredResponse(applicant.uid, form.id);
+
+    for (const role of [
+      PermissionRole.Applicant,
+      PermissionRole.Reviewer,
+      PermissionRole.Board,
+    ]) {
+      const { idToken } = await createUser({ role });
+      await expectTRPCError(
+        caller(idToken).application.reopen({
+          applicationResponseId: response.id,
+        }),
+        "FORBIDDEN",
+      );
+    }
+    expect(await existing(docs)).toBe(docs.length);
   });
 });
