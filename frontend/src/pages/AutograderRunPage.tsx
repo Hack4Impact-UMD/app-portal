@@ -17,11 +17,7 @@ import {
   useGradingJobInternalSnapshot,
   useGradingJobSnapshot,
 } from "@/hooks/useGrading";
-import {
-  getGradingJobMaxScore,
-  gradingJobEmoji,
-  gradingJobStatusLabels,
-} from "@/utils/display";
+import { getGradingJobMaxScore } from "@/utils/display";
 
 export default function AutograderRunPage() {
   const { jobId } = useParams();

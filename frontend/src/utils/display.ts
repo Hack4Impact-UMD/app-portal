@@ -54,18 +54,6 @@ export function displayDurationMs(durationMs: number) {
   return `${(durationMs / 1000).toFixed(1)}s`;
 }
 
-export const gradingJobEmoji: Record<GradingJobStatus, string> = {
-  [GradingJobStatus.Queued]: "📥",
-  [GradingJobStatus.Pending]: "⏳",
-  [GradingJobStatus.Cloning]: "🌱",
-  [GradingJobStatus.Installing]: "📦",
-  [GradingJobStatus.Building]: "🏗️",
-  [GradingJobStatus.Serving]: "🚀",
-  [GradingJobStatus.Testing]: "🧪",
-  [GradingJobStatus.Completed]: "✅",
-  [GradingJobStatus.Failed]: "❌",
-};
-
 export { getGradingJobMaxScore } from "@app-portal/shared/utils";
 
 const relativeTimeFormat = new Intl.RelativeTimeFormat("en-US", {
