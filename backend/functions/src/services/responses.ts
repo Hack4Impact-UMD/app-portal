@@ -1,4 +1,7 @@
-import { FirestoreCollection } from "@app-portal/shared/constants";
+import {
+  ApplicationStatus,
+  FirestoreCollection,
+} from "@app-portal/shared/constants";
 import type { ApplicationResponse } from "@backend/src/models/appResponse";
 import { getDocsById, queryWhereIn } from "@backend/src/utils/batch";
 import { appCollection } from "@backend/src/utils/firestore";
@@ -70,4 +73,40 @@ export function updateResponse(
   tx: Transaction,
 ) {
   tx.update(responses().doc(id), patch);
+}
+
+export async function reopenResponse(id: string, tx: Transaction) {
+  const byResponse: Query[] = [
+    appCollection(FirestoreCollection.ReviewAssignments).where(
+      "applicationResponseId",
+      "==",
+      id,
+    ),
+    appCollection(FirestoreCollection.ReviewData).where(
+      "applicationResponseId",
+      "==",
+      id,
+    ),
+    appCollection(FirestoreCollection.InterviewAssignments).where(
+      "applicationResponseId",
+      "==",
+      id,
+    ),
+    appCollection(FirestoreCollection.InterviewData).where(
+      "applicationResponseId",
+      "==",
+      id,
+    ),
+    appCollection(FirestoreCollection.ApplicationStatus).where(
+      "responseId",
+      "==",
+      id,
+    ),
+  ];
+  // Transactions require every read to happen before the first write.
+  const snaps = await Promise.all(byResponse.map((q) => tx.get(q)));
+  for (const snap of snaps) {
+    for (const doc of snap.docs) tx.delete(doc.ref);
+  }
+  updateResponse(id, { status: ApplicationStatus.InProgress }, tx);
 }

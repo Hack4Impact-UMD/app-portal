@@ -1,7 +1,7 @@
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { ApplicationInterviewData } from "@app-portal/shared/types";
 import { appCollection } from "@backend/src/utils/firestore";
-import type { UpdateData } from "firebase-admin/firestore";
+import type { Transaction, UpdateData } from "firebase-admin/firestore";
 
 import { listDocs } from "./db";
 
@@ -32,8 +32,11 @@ export function listInterviewDataForResponse(responseId: string) {
   );
 }
 
-export async function createInterviewData(data: ApplicationInterviewData) {
-  await interviewData().doc(data.id).create(data);
+export function createInterviewData(
+  data: ApplicationInterviewData,
+  tx: Transaction,
+) {
+  tx.create(interviewData().doc(data.id), data);
 }
 
 export async function updateInterviewData(

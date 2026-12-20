@@ -5,7 +5,7 @@ import type {
 } from "@app-portal/shared/types";
 import { queryWhereIn } from "@backend/src/utils/batch";
 import { appCollection } from "@backend/src/utils/firestore";
-import type { UpdateData } from "firebase-admin/firestore";
+import type { Transaction, UpdateData } from "firebase-admin/firestore";
 
 import { listDocs } from "./db";
 
@@ -56,8 +56,8 @@ export async function hasReviewStarted(assignment: AppReviewAssignment) {
   ).empty;
 }
 
-export async function createReviewData(data: ApplicationReviewData) {
-  await reviewData().doc(data.id).create(data);
+export function createReviewData(data: ApplicationReviewData, tx: Transaction) {
+  tx.create(reviewData().doc(data.id), data);
 }
 
 export async function updateReviewData(

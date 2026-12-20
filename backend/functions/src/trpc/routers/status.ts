@@ -5,6 +5,7 @@ import {
 } from "@app-portal/shared/constants";
 import { DecisionConfirmationSchema } from "@app-portal/shared/types";
 import { isDecided } from "@app-portal/shared/utils";
+import { runTransaction } from "@backend/src/services/db";
 import {
   getConfirmation,
   responseHasConfirmation,
@@ -15,7 +16,6 @@ import { getResponse } from "@backend/src/services/responses";
 import {
   denyStatuses,
   getStatus,
-  getStatusesByIds,
   getStatusForResponse,
   getStatusForResponseRole,
   listStatusesForForm,
@@ -165,83 +165,85 @@ export const statusRouter = router({
     .input(DecisionConfirmationSchema)
     .mutation(async ({ input, ctx }) => {
       const { responseId, userId, internalStatusId } = input;
-      const response = await getResponse(input.responseId);
+      await runTransaction(async (tx) => {
+        const response = await getResponse(input.responseId, tx);
 
-      // Check if user is editing their own decision
-      if (userId !== ctx.token.uid || response?.userId !== ctx.token.uid) {
-        logger.warn("User is not editing their own decision");
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "You cannot edit another person's decision",
-        });
-      }
+        // Check if user is editing their own decision
+        if (userId !== ctx.token.uid || response?.userId !== ctx.token.uid) {
+          logger.warn("User is not editing their own decision");
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You cannot edit another person's decision",
+          });
+        }
 
-      // Use the response's own form, not the client-supplied formId, so a
-      // released form can't stand in for this response's unreleased one.
-      if (response.applicationFormId !== input.formId) {
-        logger.warn(
-          `Form ${input.formId} doesn't match response ${responseId}'s form`,
-        );
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Form does not match this response.",
-        });
-      }
+        // Use the response's own form, not the client-supplied formId, so a
+        // released form can't stand in for this response's unreleased one.
+        if (response.applicationFormId !== input.formId) {
+          logger.warn(
+            `Form ${input.formId} doesn't match response ${responseId}'s form`,
+          );
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Form does not match this response.",
+          });
+        }
 
-      const form = await getForm(response.applicationFormId);
-      if (!form?.decisionsReleased) {
-        logger.warn("Decisions not yet released");
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Decisions not yet released",
-        });
-      }
+        const form = await getForm(response.applicationFormId, tx);
+        if (!form?.decisionsReleased) {
+          logger.warn("Decisions not yet released");
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Decisions not yet released",
+          });
+        }
 
-      // Check if confirmation already exists for this responseId
-      if (await responseHasConfirmation(responseId)) {
-        logger.warn(
-          `Confirmation already exists for responseId: ${responseId}`,
-        );
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Confirmation already exists for this responseId.",
-        });
-      }
+        // Check if confirmation already exists for this responseId
+        if (await responseHasConfirmation(responseId, tx)) {
+          logger.warn(
+            `Confirmation already exists for responseId: ${responseId}`,
+          );
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Confirmation already exists for this responseId.",
+          });
+        }
 
-      // Look up applicant’s internal decision in app-status
-      const [statusDoc] = await getStatusesByIds([internalStatusId]);
+        // Look up applicant’s internal decision in app-status
+        const statusDoc = await getStatus(internalStatusId, tx);
 
-      if (!statusDoc) {
-        logger.warn(
-          `No app-status record found for internalStatusId: ${internalStatusId}`,
-        );
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "No decision found for this response.",
-        });
-      }
+        if (!statusDoc) {
+          logger.warn(
+            `No app-status record found for internalStatusId: ${internalStatusId}`,
+          );
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "No decision found for this response.",
+          });
+        }
 
-      if (statusDoc.responseId !== responseId) {
-        logger.warn(
-          `Status ${internalStatusId} doesn't belong to response ${responseId}`,
-        );
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "No decision found for this response.",
-        });
-      }
+        if (statusDoc.responseId !== responseId) {
+          logger.warn(
+            `Status ${internalStatusId} doesn't belong to response ${responseId}`,
+          );
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "No decision found for this response.",
+          });
+        }
 
-      if (statusDoc.status !== ReviewStatus.Accepted) {
-        logger.warn(
-          `User ${userId} attempted to confirm but was not accepted. Status ID: ${internalStatusId}.`,
-        );
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "You cannot confirm because you were not accepted.",
-        });
-      }
+        if (statusDoc.status !== ReviewStatus.Accepted) {
+          logger.warn(
+            `User ${userId} attempted to confirm but was not accepted. Status ID: ${internalStatusId}.`,
+          );
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "You cannot confirm because you were not accepted.",
+          });
+        }
 
-      await setConfirmation(input);
+        setConfirmation(input, tx);
+      });
 
       logger.info(`Created confirmation for responseId: ${responseId}`);
       return { message: "Confirmation recorded successfully." };

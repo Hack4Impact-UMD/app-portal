@@ -51,11 +51,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { trpc, trpcClient } from "@/config/trpc";
+import { useApplicationForm } from "@/hooks/useApplicationForm";
 import type { ReviewCapableUser } from "@/types/types";
 import { displayTimestamp } from "@/utils/dates";
 import { displayReviewStatus } from "@/utils/display";
 
 import { AutoAssignButton } from "./AutoAssignButton";
+import { ReopenApplicationDialog } from "./ReopenApplicationDialog";
 import { ReviewerSelect } from "./ReviewerSelect";
 import type { ApplicationRow } from "./useRows";
 import {
@@ -208,6 +210,14 @@ export default function SuperReviewerApplicationsTable({
       });
     },
   });
+
+  const { data: form } = useApplicationForm(formId);
+  const formClosed = !form || Date.now() >= form.dueDate.toMillis();
+
+  const [reopenTarget, setReopenTarget] = useState<{
+    responseId: string;
+    applicantName: string;
+  } | null>(null);
 
   // const deleteAllReviewsMutation = useMutation({
   //   mutationFn: async () => await deleteReviewAssignmentsAndDataForForm(formId),
@@ -476,6 +486,19 @@ export default function SuperReviewerApplicationsTable({
                   <CopyCloneCommandMenuItem
                     responseId={row.original.responseId}
                   />
+                  <DropdownMenuItem
+                    className="cursor-pointer"
+                    variant="destructive"
+                    disabled={formClosed}
+                    onSelect={() =>
+                      setReopenTarget({
+                        responseId: row.original.responseId,
+                        applicantName: row.original.applicant.name,
+                      })
+                    }
+                  >
+                    Re-open Application
+                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
@@ -485,6 +508,7 @@ export default function SuperReviewerApplicationsTable({
     [
       addReviewerMutation,
       columnHelper,
+      formClosed,
       formId,
       navigate,
       pagination.pageIndex,
@@ -583,6 +607,10 @@ export default function SuperReviewerApplicationsTable({
             ],
           },
         }}
+      />
+      <ReopenApplicationDialog
+        target={reopenTarget}
+        onClose={() => setReopenTarget(null)}
       />
       <div className="flex flex-row gap-2">
         <span>

@@ -2,6 +2,9 @@ import { ApplicantRole } from "@app-portal/shared/constants";
 import type { ApplicationReviewData } from "@app-portal/shared/types";
 import { ApplicationReviewDataSchema } from "@app-portal/shared/types";
 import type { UserProfile } from "@backend/src/models/user";
+import { runTransaction } from "@backend/src/services/db";
+import { getResponse } from "@backend/src/services/responses";
+import { findReviewAssignment } from "@backend/src/services/reviewAssignments";
 import {
   createReviewData,
   getReviewData,
@@ -10,7 +13,6 @@ import {
 import { canReadAssignedData } from "@backend/src/trpc/access";
 import { forbidden, orNotFound } from "@backend/src/trpc/errors";
 import { requireUser, router } from "@backend/src/trpc/init";
-import { requireResponse } from "@backend/src/trpc/required";
 import { TRPCError } from "@trpc/server";
 import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
@@ -42,21 +44,39 @@ export const reviewDataRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       assertActive(ctx.user);
-      const response = await requireResponse(input.applicationResponseId);
 
-      const data: ApplicationReviewData = {
-        id: uuidv4(),
-        applicationFormId: response.applicationFormId,
-        applicationResponseId: response.id,
-        applicantId: response.userId,
-        forRole: input.forRole,
-        reviewerId: ctx.user.id,
-        applicantScores: {},
-        reviewerNotes: {},
-        submitted: false,
-      };
-      await createReviewData(data);
-      return data;
+      return runTransaction(async (tx) => {
+        const response = orNotFound(
+          await getResponse(input.applicationResponseId, tx),
+          "Response not found",
+        );
+        const assignment = await findReviewAssignment(
+          ctx.user.id,
+          response.id,
+          input.forRole,
+          tx,
+        );
+        if (!assignment) {
+          throw forbidden(
+            `User ${ctx.user.id} isn't assigned to review response ${response.id} for ${input.forRole}`,
+            "You are not assigned to review this application.",
+          );
+        }
+
+        const data: ApplicationReviewData = {
+          id: uuidv4(),
+          applicationFormId: response.applicationFormId,
+          applicationResponseId: response.id,
+          applicantId: response.userId,
+          forRole: input.forRole,
+          reviewerId: ctx.user.id,
+          applicantScores: {},
+          reviewerNotes: {},
+          submitted: false,
+        };
+        createReviewData(data, tx);
+        return data;
+      });
     }),
 
   update: reviewCapableProcedure

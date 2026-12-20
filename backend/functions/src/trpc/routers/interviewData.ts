@@ -2,15 +2,17 @@ import { ApplicantRole } from "@app-portal/shared/constants";
 import type { ApplicationInterviewData } from "@app-portal/shared/types";
 import { ApplicationInterviewDataSchema } from "@app-portal/shared/types";
 import type { UserProfile } from "@backend/src/models/user";
+import { runTransaction } from "@backend/src/services/db";
+import { findInterviewAssignment } from "@backend/src/services/interviewAssignments";
 import {
   createInterviewData,
   getInterviewData,
   updateInterviewData,
 } from "@backend/src/services/interviewData";
+import { getResponse } from "@backend/src/services/responses";
 import { canReadAssignedData } from "@backend/src/trpc/access";
 import { forbidden, orNotFound } from "@backend/src/trpc/errors";
 import { requireUser, router } from "@backend/src/trpc/init";
-import { requireResponse } from "@backend/src/trpc/required";
 import { TRPCError } from "@trpc/server";
 import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";
@@ -42,21 +44,39 @@ export const interviewDataRouter = router({
     )
     .mutation(async ({ input, ctx }) => {
       assertActive(ctx.user);
-      const response = await requireResponse(input.applicationResponseId);
 
-      const data: ApplicationInterviewData = {
-        id: uuidv4(),
-        applicationFormId: response.applicationFormId,
-        applicationResponseId: response.id,
-        applicantId: response.userId,
-        forRole: input.forRole,
-        interviewerId: ctx.user.id,
-        interviewScores: {},
-        interviewerNotes: {},
-        submitted: false,
-      };
-      await createInterviewData(data);
-      return data;
+      return runTransaction(async (tx) => {
+        const response = orNotFound(
+          await getResponse(input.applicationResponseId, tx),
+          "Response not found",
+        );
+        const assignment = await findInterviewAssignment(
+          ctx.user.id,
+          response.id,
+          input.forRole,
+          tx,
+        );
+        if (!assignment) {
+          throw forbidden(
+            `User ${ctx.user.id} isn't assigned to interview response ${response.id} for ${input.forRole}`,
+            "You are not assigned to interview this application.",
+          );
+        }
+
+        const data: ApplicationInterviewData = {
+          id: uuidv4(),
+          applicationFormId: response.applicationFormId,
+          applicationResponseId: response.id,
+          applicantId: response.userId,
+          forRole: input.forRole,
+          interviewerId: ctx.user.id,
+          interviewScores: {},
+          interviewerNotes: {},
+          submitted: false,
+        };
+        createInterviewData(data, tx);
+        return data;
+      });
     }),
 
   update: reviewCapableProcedure

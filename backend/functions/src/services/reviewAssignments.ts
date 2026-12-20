@@ -1,6 +1,8 @@
+import type { ApplicantRole } from "@app-portal/shared/constants";
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { AppReviewAssignment } from "@app-portal/shared/types";
 import { appCollection } from "@backend/src/utils/firestore";
+import type { Transaction } from "firebase-admin/firestore";
 
 import { commitInChunks, listDocs } from "./db";
 
@@ -57,4 +59,18 @@ export async function createReviewAssignments(list: AppReviewAssignment[]) {
 
 export async function deleteReviewAssignment(id: string) {
   await assignments().doc(id).delete();
+}
+
+export async function findReviewAssignment(
+  reviewerId: string,
+  responseId: string,
+  role: ApplicantRole,
+  tx: Transaction,
+) {
+  const query = assignments()
+    .where("reviewerId", "==", reviewerId)
+    .where("applicationResponseId", "==", responseId)
+    .where("forRole", "==", role)
+    .limit(1);
+  return (await tx.get(query)).docs[0]?.data();
 }

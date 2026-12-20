@@ -1,6 +1,8 @@
+import type { ApplicantRole } from "@app-portal/shared/constants";
 import { FirestoreCollection } from "@app-portal/shared/constants";
 import type { InterviewAssignment } from "@app-portal/shared/types";
 import { appCollection } from "@backend/src/utils/firestore";
+import type { Transaction } from "firebase-admin/firestore";
 
 import { listDocs } from "./db";
 
@@ -54,4 +56,18 @@ export async function createInterviewAssignment(
 
 export async function deleteInterviewAssignment(id: string) {
   await assignments().doc(id).delete();
+}
+
+export async function findInterviewAssignment(
+  interviewerId: string,
+  responseId: string,
+  role: ApplicantRole,
+  tx: Transaction,
+) {
+  const query = assignments()
+    .where("interviewerId", "==", interviewerId)
+    .where("applicationResponseId", "==", responseId)
+    .where("forRole", "==", role)
+    .limit(1);
+  return (await tx.get(query)).docs[0]?.data();
 }
