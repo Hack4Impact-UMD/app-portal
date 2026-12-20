@@ -15,6 +15,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { CopyCloneCommandMenuItem } from "@/components/autograder/CopyCloneCommandMenuItem";
+import { CopyTextMenuItem } from "@/components/CopyTextMenuItem";
 import { DataTable } from "@/components/DataTable";
 import type { ApplicationRow } from "@/components/dor/UnderReviewDashboard/useRows";
 import {
@@ -344,6 +345,11 @@ export default function BoardApplicationsTable({
                   </DropdownMenuItem>
                   <CopyCloneCommandMenuItem
                     responseId={row.original.responseId}
+                  />
+                  <CopyTextMenuItem
+                    text={row.original.responseId}
+                    label="Copy Response ID"
+                    successMessage="Response ID copied!"
                   />
                 </DropdownMenuContent>
               </DropdownMenu>

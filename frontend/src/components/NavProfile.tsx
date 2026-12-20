@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { twMerge } from "tailwind-merge";
 
+import { CopyTextMenuItem } from "@/components/CopyTextMenuItem";
 import {
   DropdownMenuGroup,
   DropdownMenu,
@@ -82,6 +83,11 @@ export default function NavProfile({ user, className = "" }: NavProfileProps) {
                 </p>
               </TooltipContent>
             </Tooltip>
+            <CopyTextMenuItem
+              text={user.id}
+              label="Copy User ID"
+              successMessage="User ID copied!"
+            />
             <a href="mailto:umd@hack4impact.org">
               <DropdownMenuItem className="cursor-pointer">
                 Report an Issue
