@@ -67,6 +67,8 @@ export async function publishGradingTask(
   const body = payloadBuffer.toString("base64");
 
   const task: ITask = {
+    // >10min so that we don't retry an attempt that could still be running
+    dispatchDeadline: { seconds: 900 },
     httpRequest: {
       url: professorUrl,
       headers: {
