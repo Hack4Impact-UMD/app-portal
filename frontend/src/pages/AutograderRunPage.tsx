@@ -60,25 +60,6 @@ export default function AutograderRunPage() {
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-muted px-8 pb-12 pt-6">
       <div className="mx-auto flex max-w-6xl flex-col gap-6">
-        <header className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span>Autograder</span>
-              <span>/</span>
-              <span className="break-all font-mono">{job.id}</span>
-            </div>
-            <h1 className="text-3xl font-semibold tracking-normal text-foreground">
-              Autograder Run
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm font-medium text-foreground shadow-xs">
-            <span>Status: </span>
-            {gradingJobStatusLabels[job.status]}
-            <span aria-hidden>{gradingJobEmoji[job.status]}</span>
-          </div>
-        </header>
-
         {canReadInternalJob && internalJobError && (
           <div className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
             <CircleAlert className="size-4 shrink-0" />
@@ -122,10 +103,10 @@ export default function AutograderRunPage() {
               logs={
                 internalJob
                   ? {
-                      [GradingJobStatus.Installing]: internalJob.installLog,
-                      [GradingJobStatus.Building]: internalJob.buildLog,
-                      [GradingJobStatus.Testing]: internalJob.playwrightLog,
-                    }
+                    [GradingJobStatus.Installing]: internalJob.installLog,
+                    [GradingJobStatus.Building]: internalJob.buildLog,
+                    [GradingJobStatus.Testing]: internalJob.playwrightLog,
+                  }
                   : undefined
               }
               cloneDurationMs={job.cloneDurationMs}

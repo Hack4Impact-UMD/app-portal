@@ -73,7 +73,7 @@ export default function AutograderRunStatusSummary({
   return (
     <section className="rounded-md border bg-background p-3 shadow-xs">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold text-foreground">Summary</h2>
+        <h2 className="text-lg font-semibold text-foreground">Run Summary</h2>
       </div>
 
       <div className="mt-3 space-y-3">
