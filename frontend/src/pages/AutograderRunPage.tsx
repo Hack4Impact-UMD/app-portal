@@ -103,10 +103,10 @@ export default function AutograderRunPage() {
               logs={
                 internalJob
                   ? {
-                    [GradingJobStatus.Installing]: internalJob.installLog,
-                    [GradingJobStatus.Building]: internalJob.buildLog,
-                    [GradingJobStatus.Testing]: internalJob.playwrightLog,
-                  }
+                      [GradingJobStatus.Installing]: internalJob.installLog,
+                      [GradingJobStatus.Building]: internalJob.buildLog,
+                      [GradingJobStatus.Testing]: internalJob.playwrightLog,
+                    }
                   : undefined
               }
               cloneDurationMs={job.cloneDurationMs}
