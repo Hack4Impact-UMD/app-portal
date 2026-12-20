@@ -29,8 +29,12 @@ export async function responseHasConfirmation(
   return !(await (tx ? tx.get(query) : query.get())).empty;
 }
 
-export async function setConfirmation(confirmation: DecisionConfirmation) {
-  await decisions()
-    .doc(`${confirmation.responseId}_${confirmation.userId}`)
-    .set(confirmation);
+export function setConfirmation(
+  confirmation: DecisionConfirmation,
+  tx: Transaction,
+) {
+  tx.set(
+    decisions().doc(`${confirmation.responseId}_${confirmation.userId}`),
+    confirmation,
+  );
 }

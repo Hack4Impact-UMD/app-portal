@@ -565,6 +565,29 @@ describe("application.reopen", () => {
     );
   });
 
+  it("refuses once the form's due date has passed", async () => {
+    const form = await seedForm({
+      dueDate: Timestamp.fromMillis(Date.now() - 60_000),
+    });
+    const applicant = await createUser();
+    const sr = await createUser({ role: PermissionRole.SuperReviewer });
+    const { response, docs } = await seedScoredResponse(applicant.uid, form.id);
+
+    await expectTRPCError(
+      caller(sr.idToken).application.reopen({
+        applicationResponseId: response.id,
+      }),
+      "BAD_REQUEST",
+      "The application deadline has passed",
+    );
+    const saved = await getDoc(
+      FirestoreCollection.ApplicationResponses,
+      response.id,
+    );
+    expect(saved?.status).toBe(ApplicationStatus.Submitted);
+    expect(await existing(docs)).toBe(docs.length);
+  });
+
   it("is limited to super reviewers", async () => {
     const form = await seedForm();
     const applicant = await createUser();

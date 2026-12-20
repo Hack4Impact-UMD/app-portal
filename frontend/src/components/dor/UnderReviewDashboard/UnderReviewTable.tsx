@@ -51,6 +51,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { trpc, trpcClient } from "@/config/trpc";
+import { useApplicationForm } from "@/hooks/useApplicationForm";
 import type { ReviewCapableUser } from "@/types/types";
 import { displayTimestamp } from "@/utils/dates";
 import { displayReviewStatus } from "@/utils/display";
@@ -209,6 +210,9 @@ export default function SuperReviewerApplicationsTable({
       });
     },
   });
+
+  const { data: form } = useApplicationForm(formId);
+  const formClosed = !form || Date.now() >= form.dueDate.toMillis();
 
   const [reopenTarget, setReopenTarget] = useState<{
     responseId: string;
@@ -485,6 +489,7 @@ export default function SuperReviewerApplicationsTable({
                   <DropdownMenuItem
                     className="cursor-pointer"
                     variant="destructive"
+                    disabled={formClosed}
                     onSelect={() =>
                       setReopenTarget({
                         responseId: row.original.responseId,
@@ -503,6 +508,7 @@ export default function SuperReviewerApplicationsTable({
     [
       addReviewerMutation,
       columnHelper,
+      formClosed,
       formId,
       navigate,
       pagination.pageIndex,

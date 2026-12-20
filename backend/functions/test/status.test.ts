@@ -2,6 +2,7 @@ import {
   ApplicantRole,
   ApplicationStatus,
   FirestoreCollection,
+  PermissionRole,
   ReviewStatus,
 } from "@app-portal/shared/constants";
 import { appCollection } from "@backend/src/utils/firestore";
@@ -223,6 +224,26 @@ describe("status.confirmDecision", () => {
       "BAD_REQUEST",
       "Confirmation already exists for this responseId.",
     );
+  });
+
+  it("can't confirm once the application has been reopened", async () => {
+    const ctx = await submittedApplicant(ReviewStatus.Accepted, {
+      decisionsReleased: true,
+    });
+    const sr = await createUser({ role: PermissionRole.SuperReviewer });
+
+    await caller(sr.idToken).application.reopen({
+      applicationResponseId: ctx.response.id,
+    });
+    await expectTRPCError(
+      caller(ctx.user.idToken).status.confirmDecision(confirmation(ctx)),
+      "FORBIDDEN",
+      "No decision found for this response.",
+    );
+    const confirmations = await appCollection(
+      FirestoreCollection.DecisionStatus,
+    ).get();
+    expect(confirmations.empty).toBe(true);
   });
 
   it("rejects applicants who weren't accepted", async () => {

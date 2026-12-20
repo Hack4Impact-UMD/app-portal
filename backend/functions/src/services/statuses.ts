@@ -12,8 +12,9 @@ import { commitInChunks } from "./db";
 
 const statuses = () => appCollection(FirestoreCollection.ApplicationStatus);
 
-export async function getStatus(id: string) {
-  return (await statuses().doc(id).get()).data();
+export async function getStatus(id: string, tx?: Transaction) {
+  const ref = statuses().doc(id);
+  return (await (tx ? tx.get(ref) : ref.get())).data();
 }
 
 export function getStatusesByIds(ids: string[]) {

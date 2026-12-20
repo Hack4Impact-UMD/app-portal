@@ -13,6 +13,7 @@ import {
   expectTRPCError,
   getDoc,
   resetEmulators,
+  seedAssignment,
   seedForm,
   seedResponse,
 } from "./helpers";
@@ -213,6 +214,7 @@ describe("reviewData", () => {
   it("create owns the doc for the caller and fills fields from the response", async () => {
     const { form, applicant, response } = await submittedResponse();
     const reviewer = await createUser({ role: PermissionRole.Reviewer });
+    await seedAssignment("review", reviewer.uid, response);
 
     const data = await caller(reviewer.idToken).reviewData.create({
       applicationResponseId: response.id,
@@ -230,6 +232,7 @@ describe("reviewData", () => {
     const { response } = await submittedResponse();
     const owner = await createUser({ role: PermissionRole.Reviewer });
     const other = await createUser({ role: PermissionRole.Reviewer });
+    await seedAssignment("review", owner.uid, response);
     const data = await caller(owner.idToken).reviewData.create({
       applicationResponseId: response.id,
       forRole: ApplicantRole.Engineer,
@@ -262,6 +265,7 @@ describe("reviewData", () => {
     const owner = await createUser({ role: PermissionRole.Reviewer });
     const other = await createUser({ role: PermissionRole.Reviewer });
     const board = await createUser({ role: PermissionRole.Board });
+    await seedAssignment("review", owner.uid, response);
     const data = await caller(owner.idToken).reviewData.create({
       applicationResponseId: response.id,
       forRole: ApplicantRole.Engineer,
@@ -286,11 +290,83 @@ describe("reviewData", () => {
   });
 });
 
+describe.each(["review", "interview"] as const)(
+  "%sData.create assignment check",
+  (kind) => {
+    const create = (
+      idToken: string,
+      responseId: string,
+      forRole: ApplicantRole,
+    ) =>
+      kind === "review"
+        ? caller(idToken).reviewData.create({
+            applicationResponseId: responseId,
+            forRole,
+          })
+        : caller(idToken).interviewData.create({
+            applicationResponseId: responseId,
+            forRole,
+          });
+    const collection =
+      kind === "review"
+        ? FirestoreCollection.ReviewData
+        : FirestoreCollection.InterviewData;
+
+    it("requires an assignment for this response and role", async () => {
+      const { response } = await submittedResponse();
+      const { response: elsewhere } = await submittedResponse();
+      const reviewer = await createUser({ role: PermissionRole.Reviewer });
+      const otherKind = kind === "review" ? "interview" : "review";
+      await seedAssignment(kind, reviewer.uid, elsewhere);
+      await seedAssignment(otherKind, reviewer.uid, response);
+      await seedAssignment(
+        kind,
+        reviewer.uid,
+        response,
+        ApplicantRole.Designer,
+      );
+
+      await expectTRPCError(
+        create(reviewer.idToken, response.id, ApplicantRole.Engineer),
+        "FORBIDDEN",
+      );
+      expect((await appCollection(collection).get()).empty).toBe(true);
+
+      await create(reviewer.idToken, response.id, ApplicantRole.Designer);
+      expect((await appCollection(collection).get()).size).toBe(1);
+    });
+
+    it("is refused once a reopen has removed the assignment", async () => {
+      const { response } = await submittedResponse();
+      const reviewer = await createUser({ role: PermissionRole.Reviewer });
+      const sr = await createUser({ role: PermissionRole.SuperReviewer });
+      await seedAssignment(kind, reviewer.uid, response);
+
+      await caller(sr.idToken).application.reopen({
+        applicationResponseId: response.id,
+      });
+      await expectTRPCError(
+        create(reviewer.idToken, response.id, ApplicantRole.Engineer),
+        "FORBIDDEN",
+      );
+    });
+
+    it("404s for an unknown response", async () => {
+      const reviewer = await createUser({ role: PermissionRole.Reviewer });
+      await expectTRPCError(
+        create(reviewer.idToken, "missing", ApplicantRole.Engineer),
+        "NOT_FOUND",
+      );
+    });
+  },
+);
+
 describe("interviewData", () => {
   it("update is owner-only", async () => {
     const { response } = await submittedResponse();
     const owner = await createUser({ role: PermissionRole.Reviewer });
     const other = await createUser({ role: PermissionRole.Reviewer });
+    await seedAssignment("interview", owner.uid, response);
     const data = await caller(owner.idToken).interviewData.create({
       applicationResponseId: response.id,
       forRole: ApplicantRole.Engineer,

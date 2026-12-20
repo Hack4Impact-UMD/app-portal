@@ -457,6 +457,21 @@ export const applicationRouter = router({
           });
         }
 
+        const form = await getForm(response.applicationFormId, tx);
+        if (!form) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Application form not found",
+          });
+        }
+
+        if (Timestamp.now().toMillis() >= form.dueDate.toMillis()) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "The application deadline has passed",
+          });
+        }
+
         if (await responseHasConfirmation(id, tx)) {
           throw new TRPCError({
             code: "BAD_REQUEST",
