@@ -94,7 +94,7 @@ export function FormSectionsPreview({
           <Section
             section={section}
             responses={[]}
-            responseId="preview"
+            responseId=""
             disabled={true}
             onChangeResponse={noop}
             disabledRoles={form.disabledRoles ?? []}

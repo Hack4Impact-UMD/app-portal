@@ -120,7 +120,12 @@ const AssessmentSubmit: React.FC<AssessmentSubmitProps> = ({
       <FormMarkdown>{label}</FormMarkdown>
 
       <div className="flex flex-col gap-2">
-        {!isPending &&
+        {!responseId ? (
+          <p className="text-sm bg-white border px-2 py-1 rounded text-muted-foreground">
+            Grading results aren't shown in a preview.
+          </p>
+        ) : (
+          !isPending &&
           (error ? (
             <p className="text-sm bg-white border px-2 py-1 rounded text-red-600">
               Failed to load grading job submissions. Please try again.
@@ -134,7 +139,8 @@ const AssessmentSubmit: React.FC<AssessmentSubmitProps> = ({
             bestJob && (
               <AutograderJobCard header="Best Score" jobId={bestJob.id} />
             )
-          ))}
+          ))
+        )}
 
         {latestJob && latestJob.id !== bestJob?.id && (
           <AutograderJobCard header="Latest Run" jobId={latestJob.id} />
