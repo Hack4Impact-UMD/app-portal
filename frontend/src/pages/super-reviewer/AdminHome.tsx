@@ -4,6 +4,7 @@ import {
   BanIcon,
   CalendarClockIcon,
   EllipsisVertical,
+  EyeIcon,
   LockIcon,
   MailIcon,
   MailOpenIcon,
@@ -482,64 +483,82 @@ function FormRow({
         </div>
       </Link>
 
-      {isSuperReviewer && (
-        <div className="flex items-center gap-3 px-4 py-2 sm:py-0 border-t sm:border-t-0 sm:border-l border-gray-200">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="flex">
-                <Switch
-                  aria-label={`Accepting applications for ${form.semester}`}
-                  checked={form.isActive}
-                  disabled={activePending || controlsDisabled}
-                  onCheckedChange={onActiveChange}
-                />
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>
-              {controlsDisabled
-                ? "Unlock form settings to change"
-                : form.isActive
-                  ? "Stop accepting applications"
-                  : "Start accepting applications"}
-            </TooltipContent>
-          </Tooltip>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger disabled={controlsDisabled} asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Settings for ${form.semester}`}
+      <div className="flex items-center gap-3 px-4 py-2 sm:py-0 border-t sm:border-t-0 sm:border-l border-gray-200">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="ghost" size="icon" asChild>
+              <Link
+                to={`/form/${form.id}/preview`}
+                aria-label={`Preview ${form.semester} form`}
               >
-                <EllipsisVertical className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link to={`/admin/dor/form-builder/${form.id}`}>Edit form</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to={`/admin/dor/rubric-builder/${form.id}`}>
-                  Edit rubrics
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onAction("duplicate")}>
-                Duplicate form
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAction("dueDate")}>
-                Change due date
-              </DropdownMenuItem>
-              {isPrivate && (
-                <DropdownMenuItem onClick={() => onAction("invite")}>
-                  <UserPlusIcon className="size-4" />
-                  Invite users
+                <EyeIcon className="size-4" />
+              </Link>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Preview form</TooltipContent>
+        </Tooltip>
+
+        {isSuperReviewer && (
+          <>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="flex">
+                  <Switch
+                    aria-label={`Accepting applications for ${form.semester}`}
+                    checked={form.isActive}
+                    disabled={activePending || controlsDisabled}
+                    onCheckedChange={onActiveChange}
+                  />
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                {controlsDisabled
+                  ? "Unlock form settings to change"
+                  : form.isActive
+                    ? "Stop accepting applications"
+                    : "Start accepting applications"}
+              </TooltipContent>
+            </Tooltip>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger disabled={controlsDisabled} asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Settings for ${form.semester}`}
+                >
+                  <EllipsisVertical className="size-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link to={`/admin/dor/form-builder/${form.id}`}>
+                    Edit form
+                  </Link>
                 </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      )}
+                <DropdownMenuItem asChild>
+                  <Link to={`/admin/dor/rubric-builder/${form.id}`}>
+                    Edit rubrics
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => onAction("duplicate")}>
+                  Duplicate form
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAction("dueDate")}>
+                  Change due date
+                </DropdownMenuItem>
+                {isPrivate && (
+                  <DropdownMenuItem onClick={() => onAction("invite")}>
+                    <UserPlusIcon className="size-4" />
+                    Invite users
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        )}
+      </div>
     </li>
   );
 }

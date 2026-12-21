@@ -39,6 +39,9 @@ const ReviewerApplicationsDashboard = lazy(
   () => import("./pages/reviewer/ReviewerApplicationsDashboard"),
 );
 const AdminHome = lazy(() => import("./pages/super-reviewer/AdminHome"));
+const FormPreviewPage = lazy(
+  () => import("./pages/super-reviewer/FormPreviewPage"),
+);
 const AutograderDashboard = lazy(
   () => import("./pages/super-reviewer/AutograderDashboard"),
 );
@@ -156,6 +159,20 @@ function App() {
                   }
                 />
 
+                <Route
+                  path="/form/:formId/preview"
+                  element={
+                    <RequireAuth
+                      requireRoles={[
+                        PermissionRole.Reviewer,
+                        PermissionRole.Board,
+                        PermissionRole.SuperReviewer,
+                      ]}
+                    >
+                      <FormPreviewPage />
+                    </RequireAuth>
+                  }
+                />
                 <Route path="/apply">
                   <Route
                     index
