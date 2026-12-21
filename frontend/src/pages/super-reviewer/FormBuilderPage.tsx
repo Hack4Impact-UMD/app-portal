@@ -1,12 +1,13 @@
-import type { ApplicationSection } from "@app-portal/shared/types";
 import { Timestamp } from "firebase/firestore";
 import { AlertTriangleIcon } from "lucide-react";
-import { useState, useEffect, useCallback, Fragment } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 
 import CodeEditor from "@/components/form/CodeEditor";
-import FormMarkdown from "@/components/form/FormMarkdown";
-import Section from "@/components/form/Section";
+import {
+  DecisionLetterPreviews,
+  FormSectionsPreview,
+} from "@/components/form/FormPreview";
 import Loading from "@/components/Loading";
 import { throwErrorToast } from "@/components/toasts/ErrorToast";
 import { Button } from "@/components/ui/button";
@@ -23,11 +24,6 @@ import {
 } from "@/hooks/useApplicationForm";
 import { useAuth } from "@/hooks/useAuth";
 import type { ApplicationForm } from "@/types/types";
-
-const decisionLetterVariants = ["accepted", "waitlist"] as const;
-const noop = () => {};
-const capitalize = (str: string) =>
-  str.substring(0, 1).toUpperCase() + str.substring(1);
 
 export default function FormBuilderPage() {
   const [jsonCode, setJsonCode] = useState(() =>
@@ -268,61 +264,8 @@ export default function FormBuilderPage() {
                 <div className="flex-1 overflow-y-auto p-2 bg-gray-50">
                   {previewForm ? (
                     <div className="space-y-6">
-                      {decisionLetterVariants.map((variant) => (
-                        <Fragment key={variant}>
-                          <div className="bg-white p-4 rounded-md shadow-sm border">
-                            <h1 className="text-lg font-bold mb-2">
-                              Team {capitalize(variant)} Letter
-                            </h1>
-                            <FormMarkdown>
-                              {previewForm.decisionLetter?.[variant].team ??
-                                "N/A"}
-                            </FormMarkdown>
-                          </div>
-                          <div className="bg-white p-4 rounded-md shadow-sm border">
-                            <h1 className="text-lg font-bold mb-2">
-                              Bootcamp {capitalize(variant)} Letter
-                            </h1>
-                            <FormMarkdown>
-                              {previewForm.decisionLetter?.[variant].bootcamp ??
-                                "N/A"}
-                            </FormMarkdown>
-                          </div>
-                        </Fragment>
-                      ))}
-                      <div className="bg-white p-4 rounded-md shadow-sm border">
-                        <h1 className="text-lg font-bold mb-2">
-                          Denied Letter
-                        </h1>
-                        <FormMarkdown>
-                          {previewForm.decisionLetter?.denied ?? "N/A"}
-                        </FormMarkdown>
-                      </div>
-                      <div className="bg-white p-4 rounded-md shadow-sm border">
-                        <h2 className="text-2xl font-bold mb-2">
-                          {previewForm.semester}
-                        </h2>
-                        <FormMarkdown className="text-gray-600 mb-4">
-                          {previewForm.description}
-                        </FormMarkdown>
-                      </div>
-                      {previewForm.sections.map(
-                        (section: ApplicationSection) => (
-                          <div
-                            key={section.sectionId}
-                            className="bg-white p-4 rounded-md shadow-sm border"
-                          >
-                            <Section
-                              section={section}
-                              responses={[]}
-                              responseId="preview"
-                              disabled={true}
-                              onChangeResponse={noop}
-                              disabledRoles={previewForm.disabledRoles ?? []}
-                            />
-                          </div>
-                        ),
-                      )}
+                      <DecisionLetterPreviews form={previewForm} />
+                      <FormSectionsPreview form={previewForm} />
                     </div>
                   ) : (
                     <div className="text-gray-500 text-center py-8 text-lg">
