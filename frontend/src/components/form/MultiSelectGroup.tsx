@@ -78,4 +78,28 @@ const MultiSelectGroup: React.FC<MultiSelectGroupProps> = ({
   );
 };
 
-export default memo(MultiSelectGroup);
+function arraysEqual(a: string[] = [], b: string[] = []): boolean {
+  return a.length === b.length && a.every((item, i) => item === b[i]);
+}
+
+function areEqual(
+  prev: MultiSelectGroupProps,
+  next: MultiSelectGroupProps,
+): boolean {
+  return (
+    prev.question === next.question &&
+    prev.isRequired === next.isRequired &&
+    prev.label === next.label &&
+    prev.className === next.className &&
+    prev.disabled === next.disabled &&
+    prev.errorMessage === next.errorMessage &&
+    prev.onOptionSelect === next.onOptionSelect &&
+    prev.displayName === next.displayName &&
+    prev.displayColor === next.displayColor &&
+    prev.displayDarkColor === next.displayDarkColor &&
+    arraysEqual(prev.value, next.value) &&
+    arraysEqual(prev.options, next.options)
+  );
+}
+
+export default memo(MultiSelectGroup, areEqual);

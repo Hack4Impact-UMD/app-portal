@@ -240,6 +240,17 @@ const areEqual = (
     }
   }
 
+  const prevOptions =
+    (prevProps.question as OptionQuestion).questionOptions ?? [];
+  const nextOptions =
+    (nextProps.question as OptionQuestion).questionOptions ?? [];
+  if (
+    prevOptions.length !== nextOptions.length ||
+    prevOptions.some((option, i) => option !== nextOptions[i])
+  ) {
+    return false;
+  }
+
   if (prevProps.disabledRoles.length !== nextProps.disabledRoles.length) {
     return false;
   }
