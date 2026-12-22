@@ -105,13 +105,19 @@ describe("forms", () => {
     );
   });
 
-  it("active hides an uninvited private form", async () => {
+  it("active returns the public form, never a private one", async () => {
     const applicant = await createUser();
+    const reviewer = await createUser({ role: PermissionRole.SuperReviewer });
+    await seedForm({ isPrivate: true, invitedUsers: [applicant.uid] });
     await seedForm({ isPrivate: true, invitedUsers: [] });
-    expect(await caller(applicant.idToken).forms.active()).toBeNull();
+    for (const { idToken } of [applicant, reviewer]) {
+      expect(await caller(idToken).forms.active()).toBeNull();
+    }
 
     const open = await seedForm();
-    expect((await caller(applicant.idToken).forms.active())?.id).toBe(open.id);
+    for (const { idToken } of [applicant, reviewer]) {
+      expect((await caller(idToken).forms.active())?.id).toBe(open.id);
+    }
   });
 
   it("getForResponse is owner, assigned reviewer, or board only", async () => {

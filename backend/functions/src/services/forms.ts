@@ -30,10 +30,14 @@ export async function listFormActiveFlags() {
   }));
 }
 
-export async function listActiveForms() {
-  return (await forms().where("isActive", "==", true).get()).docs.map((d) =>
-    d.data(),
-  );
+// Filtered here because older forms have no isPrivate field to query on.
+async function activePublicFormDocs() {
+  const active = await forms().where("isActive", "==", true).get();
+  return active.docs.filter((d) => !d.data().isPrivate);
+}
+
+export async function getActivePublicForm() {
+  return (await activePublicFormDocs())[0]?.data();
 }
 
 export async function listFormsInvitingUser(uid: string) {
@@ -64,14 +68,13 @@ export async function updateForm(
   await forms().doc(id).update(patch);
 }
 
-// Only one form may be active at a time.
-export async function setActiveForm(id: string, active: boolean) {
+// Only one public form may be active at a time; private forms are independent.
+export async function setActiveForm(form: ApplicationForm, active: boolean) {
   const batch = db.batch();
-  batch.update(forms().doc(id), { isActive: active });
-  if (active) {
-    const others = await forms().where("isActive", "==", true).get();
-    for (const d of others.docs) {
-      if (d.id !== id) batch.update(d.ref, { isActive: false });
+  batch.update(forms().doc(form.id), { isActive: active });
+  if (active && !form.isPrivate) {
+    for (const d of await activePublicFormDocs()) {
+      if (d.id !== form.id) batch.update(d.ref, { isActive: false });
     }
   }
   await batch.commit();
