@@ -2,7 +2,7 @@ import type { ApplicationFormDTO } from "@app-portal/shared/types";
 import { isDecided, isInternalApplicant } from "@app-portal/shared/utils";
 import { queueDecisionsReleasedEmails } from "@backend/src/services/email";
 import {
-  listActiveForms,
+  getActivePublicForm,
   listForms,
   listFormsInvitingUser,
   setActiveForm,
@@ -57,12 +57,12 @@ export const formsRouter = router({
     async (): Promise<ApplicationFormDTO[]> => listForms(),
   ),
 
-  // An uninvited private form reads as no active form, as it did under the rules.
+  // Private forms are surfaced through `invited` instead.
   active: authedProcedure.query(
     async ({ ctx }): Promise<ApplicationFormDTO | null> => {
       const user = await requireUser(ctx);
-      const forms = await listActiveForms();
-      return forms.find((f) => canReadForm(user, f)) ?? null;
+      const form = await getActivePublicForm();
+      return form && canReadForm(user, form) ? form : null;
     },
   ),
 
@@ -108,8 +108,8 @@ export const formsRouter = router({
   setActive: superReviewerProcedure
     .input(z.object({ id: z.string().min(1), active: z.boolean() }))
     .mutation(async ({ input }) => {
-      await requireForm(input.id);
-      await setActiveForm(input.id, input.active);
+      const form = await requireForm(input.id);
+      await setActiveForm(form, input.active);
     }),
 
   setDueDate: superReviewerProcedure

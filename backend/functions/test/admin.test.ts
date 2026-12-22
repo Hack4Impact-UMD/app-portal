@@ -142,18 +142,34 @@ describe("users admin", () => {
 });
 
 describe("forms admin", () => {
-  it("setActive deactivates every other form", async () => {
-    const sr = await superReviewer();
-    const a = await seedForm({ isActive: true });
-    const b = await seedForm({ isActive: false });
+  const isActive = async (id: string) =>
+    (await getDoc(FirestoreCollection.ApplicationForms, id))?.isActive;
 
-    await caller(sr.idToken).forms.setActive({ id: b.id, active: true });
-    expect(
-      (await getDoc(FirestoreCollection.ApplicationForms, a.id))?.isActive,
-    ).toBe(false);
-    expect(
-      (await getDoc(FirestoreCollection.ApplicationForms, b.id))?.isActive,
-    ).toBe(true);
+  it("activating a public form deactivates only other public forms", async () => {
+    const sr = await superReviewer();
+    const oldPublic = await seedForm({ isActive: true });
+    const privateForm = await seedForm({ isActive: true, isPrivate: true });
+    const newPublic = await seedForm({ isActive: false, isPrivate: false });
+
+    await caller(sr.idToken).forms.setActive({
+      id: newPublic.id,
+      active: true,
+    });
+    expect(await isActive(oldPublic.id)).toBe(false);
+    expect(await isActive(privateForm.id)).toBe(true);
+    expect(await isActive(newPublic.id)).toBe(true);
+  });
+
+  it("activating a private form leaves other active forms alone", async () => {
+    const sr = await superReviewer();
+    const publicForm = await seedForm({ isActive: true });
+    const privateA = await seedForm({ isActive: true, isPrivate: true });
+    const privateB = await seedForm({ isActive: false, isPrivate: true });
+
+    await caller(sr.idToken).forms.setActive({ id: privateB.id, active: true });
+    expect(await isActive(publicForm.id)).toBe(true);
+    expect(await isActive(privateA.id)).toBe(true);
+    expect(await isActive(privateB.id)).toBe(true);
   });
 
   it("setDecisionsReleased requires every applicant decided", async () => {
