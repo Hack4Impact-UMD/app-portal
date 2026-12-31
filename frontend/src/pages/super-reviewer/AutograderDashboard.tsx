@@ -28,6 +28,7 @@ import {
 } from "@/utils/display";
 import type { GradingJobStatusBucket } from "@/utils/grading";
 import { gradingJobStatusBucket } from "@/utils/grading";
+import { scoreColor } from "@/utils/scores";
 
 type BucketFilter = "all" | GradingJobStatusBucket;
 
@@ -159,6 +160,12 @@ const columns = [
   }),
   columnHelper.accessor((job) => job.score, {
     id: "score",
+    meta: {
+      cellColor: (job) =>
+        job.status === GradingJobStatus.Completed
+          ? scoreColor(job.score, 0, getGradingJobMaxScore(job))
+          : undefined,
+    },
     header: ({ column }) => (
       <SortableHeader column={column}>Score</SortableHeader>
     ),

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/tooltip";
 import { trpc, trpcClient } from "@/config/trpc";
 import { displayTimestamp } from "@/utils/dates";
+import { rubricScoreColor } from "@/utils/scores";
 
 import type { AssignmentRow } from "./useRows";
 import { useRows } from "./useRows";
@@ -131,6 +132,12 @@ export default function ReviewerApplicationsTable({
         }),
         columnHelper.accessor("score", {
           id: "score",
+          meta: {
+            cellColor: (row) =>
+              row.review?.submitted
+                ? rubricScoreColor(row.score?.value)
+                : undefined,
+          },
           header: ({ column }) => {
             return <SortableHeader column={column}>SCORE</SortableHeader>;
           },

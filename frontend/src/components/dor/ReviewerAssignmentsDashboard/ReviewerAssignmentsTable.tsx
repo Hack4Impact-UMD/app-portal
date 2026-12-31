@@ -15,6 +15,7 @@ import Spinner from "@/components/Spinner";
 import { throwErrorToast } from "@/components/toasts/ErrorToast";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/config/trpc";
+import { rubricScoreColor } from "@/utils/scores";
 
 import type { AssignedAppRow } from "./useRows";
 import { useRows } from "./useRows";
@@ -125,6 +126,7 @@ export default function ReviewerAssignmentsTable({
         }),
         columnHelper.accessor("score", {
           id: "score",
+          meta: { cellColor: (row) => rubricScoreColor(row.score?.value) },
           header: ({ column }) => {
             return (
               <Button

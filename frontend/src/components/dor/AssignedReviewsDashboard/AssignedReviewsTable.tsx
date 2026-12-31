@@ -15,6 +15,7 @@ import SortableHeader from "@/components/tables/SortableHeader";
 import { throwErrorToast } from "@/components/toasts/ErrorToast";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/config/trpc";
+import { rubricScoreColor } from "@/utils/scores";
 
 import type { AssignedAppRow } from "./useRows";
 import { useRows } from "./useRows";
@@ -68,6 +69,7 @@ export default function AssignedReviewsTable({
         }),
         columnHelper.accessor("score", {
           id: "score",
+          meta: { cellColor: (row) => rubricScoreColor(row.score?.value) },
           header: ({ column }) => {
             return <SortableHeader column={column}>SCORE</SortableHeader>;
           },

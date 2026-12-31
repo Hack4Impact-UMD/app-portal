@@ -1,4 +1,4 @@
-import type { ColumnDef, TableOptions } from "@tanstack/react-table";
+import type { ColumnDef, RowData, TableOptions } from "@tanstack/react-table";
 import {
   flexRender,
   getCoreRowModel,
@@ -16,6 +16,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
+declare module "@tanstack/react-table" {
+  interface ColumnMeta<TData extends RowData, TValue> {
+    cellColor?: (row: TData) => string | undefined;
+  }
+}
 
 interface DataTableProps<TData, TValue> {
   className?: string;
@@ -68,7 +74,14 @@ export function DataTable<TData, TValue>({
                 data-state={row.getIsSelected() && "selected"}
               >
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
+                  <TableCell
+                    key={cell.id}
+                    style={{
+                      backgroundColor: cell.column.columnDef.meta?.cellColor?.(
+                        row.original,
+                      ),
+                    }}
+                  >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}

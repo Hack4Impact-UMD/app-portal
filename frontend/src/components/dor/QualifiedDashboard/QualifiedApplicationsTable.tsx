@@ -50,6 +50,7 @@ import { trpcClient } from "@/config/trpc";
 import type { ReviewCapableUser } from "@/types/types";
 import { displayTimestamp } from "@/utils/dates";
 import { displayReviewStatus } from "@/utils/display";
+import { rubricScoreColor } from "@/utils/scores";
 
 import type { QualifiedAppRow } from "./useRows";
 import {
@@ -305,6 +306,9 @@ export default function QualifiedApplicationsTable({
         }),
         columnHelper.accessor("averageReviewScore", {
           id: "avg-review-score",
+          meta: {
+            cellColor: (row) => rubricScoreColor(row.averageReviewScore),
+          },
           header: ({ column }) => (
             <SortableHeader column={column}>REVIEW SCORE</SortableHeader>
           ),
@@ -316,6 +320,7 @@ export default function QualifiedApplicationsTable({
         }),
         columnHelper.accessor("averageScore", {
           id: "avg-score",
+          meta: { cellColor: (row) => rubricScoreColor(row.averageScore) },
           header: ({ column }) => (
             <SortableHeader column={column}>AVG. SCORE</SortableHeader>
           ),

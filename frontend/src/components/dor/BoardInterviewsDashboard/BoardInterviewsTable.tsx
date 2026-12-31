@@ -41,6 +41,7 @@ import {
 import { trpc, trpcClient } from "@/config/trpc";
 import type { ReviewCapableUser } from "@/types/types";
 import { displayTimestamp } from "@/utils/dates";
+import { rubricScoreColor, scoreColor } from "@/utils/scores";
 
 import { InterviewerSelect } from "./InterviewerSelect";
 
@@ -231,6 +232,7 @@ export default function BoardInterviewsTable({
         }),
         columnHelper.accessor("averageScore", {
           id: "avg-score",
+          meta: { cellColor: (row) => rubricScoreColor(row.averageScore) },
           header: ({ column }) => (
             <SortableHeader column={column}>AVG. SCORE</SortableHeader>
           ),
@@ -268,6 +270,7 @@ export default function BoardInterviewsTable({
         }),
         columnHelper.accessor("bestGradingScore", {
           id: "autograder-score",
+          meta: { cellColor: (row) => scoreColor(row.bestGradingScore, 0, 1) },
           header: ({ column }) => (
             <SortableHeader column={column}>AUTOGRADER</SortableHeader>
           ),
