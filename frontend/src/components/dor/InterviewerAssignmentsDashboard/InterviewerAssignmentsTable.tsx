@@ -13,6 +13,7 @@ import ApplicantRolePill from "@/components/role-pill/RolePill";
 import Spinner from "@/components/Spinner";
 import { throwErrorToast } from "@/components/toasts/ErrorToast";
 import { Button } from "@/components/ui/button";
+import { rubricScoreColor } from "@/utils/scores";
 
 import type { AssignedInterviewRow } from "./useRows";
 import { useRows } from "./useRows";
@@ -122,6 +123,7 @@ export default function InterviewerAssignmentsTable({
         }),
         columnHelper.accessor("score", {
           id: "score",
+          meta: { cellColor: (row) => rubricScoreColor(row.score?.value) },
           header: ({ column }) => {
             return (
               <Button

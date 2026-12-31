@@ -56,6 +56,7 @@ import { useApplicationForm } from "@/hooks/useApplicationForm";
 import type { ReviewCapableUser } from "@/types/types";
 import { displayTimestamp } from "@/utils/dates";
 import { displayReviewStatus } from "@/utils/display";
+import { rubricScoreColor, scoreColor } from "@/utils/scores";
 
 import { AutoAssignButton } from "./AutoAssignButton";
 import { ReopenApplicationDialog } from "./ReopenApplicationDialog";
@@ -361,6 +362,9 @@ export default function SuperReviewerApplicationsTable({
         }),
         columnHelper.accessor("reviews.averageScore", {
           id: "avg-score",
+          meta: {
+            cellColor: (row) => rubricScoreColor(row.reviews.averageScore),
+          },
           header: ({ column }) => {
             return <SortableHeader column={column}>AVG. SCORE</SortableHeader>;
           },
@@ -396,6 +400,7 @@ export default function SuperReviewerApplicationsTable({
         }),
         columnHelper.accessor("bestGradingScore", {
           id: "autograder-score",
+          meta: { cellColor: (row) => scoreColor(row.bestGradingScore, 0, 1) },
           header: ({ column }) => {
             return <SortableHeader column={column}>AUTOGRADER</SortableHeader>;
           },

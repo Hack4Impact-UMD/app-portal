@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/tooltip";
 import { displayTimestamp } from "@/utils/dates";
 import { displayReviewStatus } from "@/utils/display";
+import { rubricScoreColor, scoreColor } from "@/utils/scores";
 
 type BoardApplicationsTableProps = {
   search: string;
@@ -217,6 +218,9 @@ export default function BoardApplicationsTable({
         }),
         columnHelper.accessor("reviews.averageScore", {
           id: "avg-score",
+          meta: {
+            cellColor: (row) => rubricScoreColor(row.reviews.averageScore),
+          },
           header: ({ column }) => {
             return <SortableHeader column={column}>AVG. SCORE</SortableHeader>;
           },
@@ -252,6 +256,7 @@ export default function BoardApplicationsTable({
         }),
         columnHelper.accessor("bestGradingScore", {
           id: "autograder-score",
+          meta: { cellColor: (row) => scoreColor(row.bestGradingScore, 0, 1) },
           header: ({ column }) => {
             return <SortableHeader column={column}>AUTOGRADER</SortableHeader>;
           },

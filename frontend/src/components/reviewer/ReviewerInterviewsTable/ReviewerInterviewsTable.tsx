@@ -20,6 +20,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { trpcClient } from "@/config/trpc";
+import { rubricScoreColor } from "@/utils/scores";
 
 import type { InterviewAssignmentRow } from "./useRows";
 import { useRows } from "./useRows";
@@ -111,6 +112,12 @@ export default function ReviewerInterviewsTable({
         }),
         columnHelper.accessor("score", {
           id: "score",
+          meta: {
+            cellColor: (row) =>
+              row.interviewReviewData?.submitted
+                ? rubricScoreColor(row.score?.value)
+                : undefined,
+          },
           header: ({ column }) => {
             return <SortableHeader column={column}>SCORE</SortableHeader>;
           },
