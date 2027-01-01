@@ -74,7 +74,7 @@ export default function AssignedInterviewsTable({
               return "INC";
             } else {
               return score.value && score.outOf
-                ? `${score.value}/${score.outOf}`
+                ? `${score.value.toFixed(2)}/${score.outOf}`
                 : `N/A`;
             }
           },

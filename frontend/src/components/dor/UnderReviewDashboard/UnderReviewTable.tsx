@@ -379,7 +379,7 @@ export default function SuperReviewerApplicationsTable({
             );
             return (
               <div className="flex items-center">
-                {getValue()}
+                {getValue().toFixed(2)}
                 {hasLowScore && (
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -407,7 +407,7 @@ export default function SuperReviewerApplicationsTable({
           cell: ({ getValue }) => {
             const value = getValue();
             if (value === null || value === undefined) return "-";
-            return `${(value * 100).toFixed(1)}%`;
+            return `${(value * 100).toFixed(2)}%`;
           },
         }),
         columnHelper.accessor("status.isQualified", {
