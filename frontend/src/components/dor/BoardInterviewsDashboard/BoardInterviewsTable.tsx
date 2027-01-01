@@ -277,7 +277,7 @@ export default function BoardInterviewsTable({
           cell: ({ getValue }) => {
             const value = getValue();
             if (value === null || value === undefined) return "-";
-            return `${(value * 100).toFixed(1)}%`;
+            return `${(value * 100).toFixed(2)}%`;
           },
         }),
         columnHelper.accessor("status.status", {

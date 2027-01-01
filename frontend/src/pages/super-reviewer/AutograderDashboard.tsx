@@ -172,7 +172,7 @@ const columns = [
     cell: ({ row }) => {
       const job = row.original;
       if (job.status !== GradingJobStatus.Completed) return "—";
-      return `${job.score}/${getGradingJobMaxScore(job)}`;
+      return `${job.score.toFixed(2)}/${getGradingJobMaxScore(job)}`;
     },
   }),
   columnHelper.accessor((job) => job.started.toMillis(), {
